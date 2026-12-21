@@ -12,7 +12,7 @@ from typing import Optional, Sequence
 from bittefy import __version__
 from bittefy.chain import ChainClient, read_hotkey, read_subnet
 from bittefy.chain.parsers import PARSERS
-from bittefy.artifact.fetch import FetchFailed, HFSource
+from bittefy.artifact.fetch import FetchFailed, HFSource, disable_xet
 from bittefy.verify import verify
 from bittefy.models import Commitment, Verification
 from bittefy.analysis import AnalysisReport, analyze_path
@@ -114,6 +114,8 @@ EXIT = {"ARTIFACT_MATCHES_COMMITMENT": 0, "VERIFIED": 0, "MISMATCH": 1, "REBUILD
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
+    if args.no_xet:
+        disable_xet()
     source = HFSource()
     workdir = Path(args.workdir) if args.workdir else None
     try:
@@ -123,7 +125,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     except FetchFailed as exc:
         print(f"error: could not fetch the artifact: {exc}", file=sys.stderr)
         print("no verdict was produced; this is a transport failure, not evidence about the artifact.\n"
-              "retry, use --workdir to resume partial downloads, or set HF_HUB_DISABLE_XET=1 "
+              "retry, use --workdir to resume partial downloads, or pass --no-xet "
               "to download over plain HTTP", file=sys.stderr)
         return 3
     if args.json:
@@ -175,6 +177,8 @@ def build_parser() -> argparse.ArgumentParser:
     vf.add_argument("--mode", choices=["metadata", "download"], default="metadata",
                     help="metadata: trust the hub's LFS sha256 (fast); download: re-hash every byte")
     vf.add_argument("--workdir", help="keep downloads here instead of a temporary directory")
+    vf.add_argument("--no-xet", action="store_true",
+                    help="download over plain HTTP instead of Xet storage (more reliable for multi-GB files)")
     vf.add_argument("--no-analyze", action="store_true", help="skip static analysis of the repo's code")
     vf.add_argument("--json", action="store_true")
     vf.set_defaults(func=cmd_verify)

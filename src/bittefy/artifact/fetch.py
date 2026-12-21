@@ -19,6 +19,16 @@ from typing import Callable, Optional, Protocol, TypeVar
 
 from bittefy.models import SourceRef
 
+
+def disable_xet() -> None:
+    """Download over plain HTTP instead of Xet storage (Xet transfers can fail on long files)."""
+    import os
+
+    os.environ["HF_HUB_DISABLE_XET"] = "1"  # for a huggingface_hub not imported yet
+    from huggingface_hub import constants
+
+    constants.HF_HUB_DISABLE_XET = True  # read at call time by file_download
+
 log = logging.getLogger(__name__)
 T = TypeVar("T")
 

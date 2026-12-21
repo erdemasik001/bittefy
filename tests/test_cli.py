@@ -92,3 +92,19 @@ def test_analyze_command(capsys):
     assert cli.main(["analyze", str(fix / "clean_miner"), "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["status"] == "CLEAN"
     assert cli.main(["analyze", "/no/such/path"]) == 2
+
+
+def test_no_xet_switches_huggingface_hub_to_plain_http(monkeypatch):
+    from huggingface_hub import constants
+
+    from bittefy.artifact.fetch import disable_xet
+
+    monkeypatch.setattr(constants, "HF_HUB_DISABLE_XET", False)
+    monkeypatch.setenv("HF_HUB_DISABLE_XET", "0")  # restored after the test
+    disable_xet()
+    assert constants.HF_HUB_DISABLE_XET is True
+
+
+def test_verify_accepts_no_xet():
+    args = cli.build_parser().parse_args(["verify", "--netuid", "65", "--hotkey", "x", "--no-xet"])
+    assert args.no_xet
