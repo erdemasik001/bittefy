@@ -114,6 +114,9 @@ def cases(fixtures: Path = DEFAULT_FIXTURES, *, runner=None,
 
 
 def seed(store, fixtures: Optional[Path] = None, runner=None, log: Callable[[str], None] = print) -> list[str]:
+    cleared = store.clear_origin("demo")
+    if cleared:
+        log(f"replaced {cleared} earlier demo rows")
     ids = []
     for v in cases(fixtures or DEFAULT_FIXTURES, runner=runner, log=log):
         store.save(v, origin="demo")

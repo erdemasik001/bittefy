@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import create_engine, delete, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from bittefy.models import Verification
@@ -66,6 +66,13 @@ class Store:
         with self._lock, self._session.begin() as s:
             s.merge(row)
         return row.id
+
+    def clear_origin(self, origin: str) -> int:
+        """Remove every row of one origin (used to re-seed demo cases idempotently)."""
+        if origin == "chain":
+            raise ValueError("refusing to delete chain verifications")
+        with self._lock, self._session.begin() as s:
+            return s.execute(delete(VerificationRow).where(VerificationRow.origin == origin)).rowcount
 
     def get(self, vid: str) -> Optional[dict]:
         with self._session() as s:
@@ -138,6 +145,17 @@ class Store:
             "findings_by_rule": dict(rules.most_common()),
             "last_verified_at": last.isoformat() if last else None,
         }
+
+    def fingerprints(self, netuid: int) -> dict[str, tuple]:
+        """hotkey -> (commit block, raw payload hex) of its latest stored chain verification."""
+        q = select(VerificationRow).where(VerificationRow.netuid == netuid, VerificationRow.origin == "chain",
+                                          VerificationRow.id.in_(self._latest_ids()))
+        with self._session() as s:
+            out = {}
+            for r in s.scalars(q):
+                c = r.document.get("commitment") or {}
+                out[r.hotkey] = (c.get("block"), c.get("raw_hex"))
+            return out
 
     def subnets(self) -> list[dict]:
         q = (select(VerificationRow.netuid, VerificationRow.origin, func.count(),

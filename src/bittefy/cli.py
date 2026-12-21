@@ -259,6 +259,40 @@ def cmd_scan(args: argparse.Namespace) -> int:
     return 0 if not failed else 3
 
 
+def cmd_watch(args: argparse.Namespace) -> int:
+    """Poll a subnet and verify each new or changed commitment. NETWORK: chain + HF Hub."""
+    from datetime import datetime, timezone
+
+    from bittefy.watch import Watcher
+
+    if args.no_xet:
+        disable_xet()
+    store = _store(args.db)
+
+    def show(v: Verification) -> None:
+        c = v.commitment
+        beh = v.analysis.status if v.analysis else "-"
+        ref = f"{c.source_ref.repo}@{c.source_ref.revision[:10]}" if c and c.source_ref else "-"
+        print(f"  uid {c.uid if c else '-':>4}  {v.verdict.provenance.value:<28} {beh:<12} {ref}", flush=True)
+
+    def tick(r) -> None:
+        now = datetime.now(timezone.utc).strftime("%H:%M:%S")
+        print(f"[{now}] block {r.block}: {r.seen} live commitments, {r.new} new, {r.changed} changed, "
+              f"{len(r.verified)} verified, {len(r.failed)} transport failures (retried next tick)", flush=True)
+
+    with ChainClient(args.network) as client:
+        w = Watcher(client, args.netuid, HFSource(attempts=2), store=store, mode=args.mode,
+                    runner=DockerRunner() if args.rebuild else None, parser=args.parser,
+                    live_only=not args.all, workers=args.workers, on_result=show)
+        print(f"watching SN{args.netuid} every {args.interval:.0f}s; {len(w.seen)} commitments already in "
+              f"the registry are skipped until they change (Ctrl-C to stop)", flush=True)
+        try:
+            w.run(interval=args.interval, max_ticks=args.ticks or None, on_tick=tick)
+        except KeyboardInterrupt:
+            print("stopped")
+    return 0
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -335,6 +369,20 @@ def build_parser() -> argparse.ArgumentParser:
     sc.add_argument("--no-xet", action="store_true")
     sc.add_argument("--db")
     sc.set_defaults(func=cmd_scan)
+
+    wt = sub.add_parser("watch", help="poll a subnet and verify new or changed commitments into the registry")
+    wt.add_argument("--netuid", type=int, required=True)
+    wt.add_argument("--interval", type=float, default=60.0, help="seconds between polls (a block is ~12s)")
+    wt.add_argument("--ticks", type=int, default=0, help="stop after N polls (0: run until Ctrl-C)")
+    wt.add_argument("--network", default="finney")
+    wt.add_argument("--parser", choices=sorted(PARSERS))
+    wt.add_argument("--mode", choices=["metadata", "download"], default="metadata")
+    wt.add_argument("--all", action="store_true", help="include deregistered hotkeys")
+    wt.add_argument("--workers", type=int, default=4)
+    wt.add_argument("--rebuild", action="store_true")
+    wt.add_argument("--no-xet", action="store_true")
+    wt.add_argument("--db")
+    wt.set_defaults(func=cmd_watch)
 
     sv = sub.add_parser("serve", help="run the REST API and explorer")
     sv.add_argument("--db")

@@ -1,0 +1,32 @@
+# docker compose up  ->  explorer and API on http://localhost:8000
+#
+# NETWORK ACCESS: the services read the Bittensor chain (read-only, finney) and the
+# Hugging Face Hub. Nothing is written to the chain; no wallet exists.
+# Rebuilds (`--rebuild`) need a docker daemon and are not run inside these containers.
+services:
+  seed:  # one-shot: store the fixture demo cases (origin=demo); idempotent
+    build: .
+    image: bittefy:local
+    command: ["demo", "seed", "--no-rebuild"]
+    volumes: [bittefy-data:/data]
+
+  bittefy:
+    image: bittefy:local
+    command: ["serve", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      BITTEFY_API_TOKEN: ${BITTEFY_API_TOKEN:-}  # set it to enable POST /verify
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [bittefy-data:/data]
+    depends_on:
+      seed: {condition: service_completed_successfully}
+
+  watch:  # docker compose --profile watch up: keep SN65 verified as miners commit
+    image: bittefy:local
+    profiles: [watch]
+    command: ["watch", "--netuid", "${WATCH_NETUID:-65}", "--interval", "60"]
+    volumes: [bittefy-data:/data]
+    depends_on:
+      seed: {condition: service_completed_successfully}
+
+volumes:
+  bittefy-data:

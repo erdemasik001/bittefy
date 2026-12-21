@@ -1,0 +1,8 @@
+.venv
+.git
+.hfcache
+.pytest_cache
+**/__pycache__
+*.db
+docs
+.claude

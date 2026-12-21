@@ -201,3 +201,12 @@ def test_demo_cases_have_the_expected_verdicts(cases):
     assert [v.verdict.provenance for v in cases] == [
         Provenance.MISMATCH, Provenance.ARTIFACT_MATCHES_COMMITMENT, Provenance.ARTIFACT_MATCHES_COMMITMENT]
     assert cases[1].analysis.flagged and cases[2].analysis.status == "CLEAN"
+
+
+def test_demo_seed_is_idempotent_and_never_touches_chain_rows(store, cases):
+    store.save(as_chain(cases[0]))
+    demo.seed(store, runner=None, log=lambda _: None)
+    demo.seed(store, runner=None, log=lambda _: None)
+    assert store.list(origin="demo").total == 3 and store.list(origin="chain").total == 1
+    with pytest.raises(ValueError):
+        store.clear_origin("chain")
