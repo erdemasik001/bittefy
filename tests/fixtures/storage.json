@@ -1,0 +1,279 @@
+{
+ "network": "finney",
+ "block": 9771686,
+ "subnets": {
+  "37": {
+   "taoverse_pinned": {
+    "hotkey": "5CAxAUyJU6RyDshy1LLQQdYjDKEZzNDx3JGq1eZNYMXJ1PbV",
+    "uid": null,
+    "commitment_of": {
+     "deposit": 0,
+     "block": 5876633,
+     "info": {
+      "fields": [
+       {
+        "Raw101": "0x47726179783a6a7069695f31313a666133613661646564626631303830653864623934643863383564376262643436656634346461353a474c6c7a6a7a7041464c686b37726c6645782f4a6344433046452f493257424e646543616b6d68343436593d3a34"
+       }
+      ]
+     }
+    },
+    "revealed": []
+   },
+   "taoverse_bad": {
+    "hotkey": "5Dy9LmnRd9SuEwJvseRuVhzzf7Q9MGK3FKZp4UhTs3MvEnMk",
+    "uid": null,
+    "commitment_of": {
+     "deposit": 0,
+     "block": 4903916,
+     "info": {
+      "fields": [
+       {
+        "Raw34": "0x746573743a746573743a303233696973647765723a773233347377657275696f3a30"
+       }
+      ]
+     }
+    },
+    "revealed": []
+   }
+  },
+  "9": {
+   "taoverse_commit_none": {
+    "hotkey": "5CiBmb6zgTK3uFgh8i3ftxQ74aD4zzczx1XesiD58sKQypkp",
+    "uid": null,
+    "commitment_of": {
+     "deposit": 0,
+     "block": 4219977,
+     "info": {
+      "fields": [
+       {
+        "Raw33": "0x626f72676741493a646565706e65742d6d6f64656c3a4e6f6e653a4e6f6e653a31"
+       }
+      ]
+     }
+    },
+    "revealed": []
+   },
+   "taoverse_legacy_4tok": {
+    "hotkey": "5C8MrrCp1zSWvcFjRQJmVmLthpadHF5h29F9d6dhZf3UmXNq",
+    "uid": null,
+    "commitment_of": {
+     "deposit": 0,
+     "block": 2407411,
+     "info": {
+      "fields": [
+       {
+        "Raw106": "0x4a6f6e617468616e31383a6e6574395f6b6579343a343837633631303361336135356238653938636536653965353462336163643635643533663264643a4c3079504e5a386a4f3237354d48464b4d2b303645717659656c4b51787675446774456a48376d566938773d"
+       }
+      ]
+     }
+    },
+    "revealed": []
+   }
+  },
+  "65": {
+   "demo_uid220": {
+    "hotkey": "5CdCxmyyYKhAaMsaF8oe7zR1Dd2WMmNq6xUjCoQ3Vb9ZDV1B",
+    "uid": 220,
+    "commitment_of": null,
+    "revealed": [
+     [
+      "1\u0005{\"spec\":1,\"competition_id\":\"tpn-001\",\"repository\":\"Lollab/tpn-genesis-s1\",\"file\":\"S1-Q8_0.gguf\",\"file_sha256\":\"2ba0f219e46e4c707504c447cf2310d2a067ddf5a4a92ca2ddb8f026a6372cb9\",\"max_memory\":1981798,\"huggingface_revision\":\"50bc274aa6017c7b12e6f7da26fe906bc907a1a3\",\"claims\":[{\"b\":\"mmlu\",\"s\":0.635591},{\"b\":\"hellaswag\",\"s\":0.814773}]}",
+      8913997
+     ]
+    ]
+   },
+   "demo_uid151": {
+    "hotkey": "5CfWovBMC8TGmvPzcteB69CV1KhFccdSNsE8VkV4mm7x4ur7",
+    "uid": 151,
+    "commitment_of": null,
+    "revealed": [
+     [
+      "\u0015\u0005{\"spec\":1,\"competition_id\":\"tpn-001\",\"repository\":\"Destilly/dq-001-3-2b-q8\",\"file\":\"model.gguf\",\"file_sha256\":\"731a897649c5ba80121252fd1524cf100398b36022ed9a230a046519f2505ae9\",\"max_memory\":1981798,\"huggingface_revision\":\"edc827a4d72565841312dbf30d5fbd9088877295\",\"claims\":[{\"b\":\"mmlu\",\"s\":0.5},{\"b\":\"hellaswag\",\"s\":0.7862}]}",
+      8913994
+     ]
+    ]
+   },
+   "missing_uid89": {
+    "hotkey": "5EnMbp8vLCE2CMgC4eLxeKgFXTDHYgqiJ1vnXp2k5PmkaBZv",
+    "uid": 89,
+    "commitment_of": null,
+    "revealed": [
+     [
+      "0xb1047b2273706563223a332c22636f6d7065746974696f6e5f6964223a2274706e2d303037222c227265706f7369746f7279223a226a61636f623336312f747474222c2266696c65223a226d6f64656c2e67677566222c2266696c655f736861323536223a2263323961633562393934333462653432333830343137653561666638613930373232383635316135323835626562363566306136643530393839343461306562222c2268756767696e67666163655f7265766973696f6e223a2230383366363864616636323633343637663234313865613264393463646536336165353963393635222c2272756e73223a5b7b2262223a226b6c222c2272223a227231393130227d2c7b2262223a22666c7569645f6b6e6f776c65646765222c2272223a227231393132227d5d7d",
+      9425004
+     ]
+    ]
+   }
+  },
+  "44": {
+   "hf_pinned_uid135": {
+    "hotkey": "5E59tcLqceUgPN665KVU518WovYyohH3UJ7PKzH3UdJDBZNP",
+    "uid": 135,
+    "commitment_of": null,
+    "revealed": [
+     [
+      "0xa1027b22726f6c65223a20226d696e65725f7265636f766572222c2022656c656d656e745f6964223a20226d616e616b302f4465746563742d6e6f6e2d76696f6c656e742d66616c6c656e2d616e642d63726f756368696e672d706572736f6e2d646574656374696f6e222c2022686f746b6579223a20223545353974634c7163655567504e3636354b5655353138576f7659796f684833554a37504b7a483355644a44425a4e50227d",
+      9757508
+     ],
+     [
+      "0x89027b22726f6c65223a20226d696e65725f7265636f766572222c2022656c656d656e745f6964223a20226d616e616b302f4465746563742d776f726b736974652d7070652d636f6d706c69616e63652d646574656374696f6e2d70726f62652d736574222c2022686f746b6579223a20223545353974634c7163655567504e3636354b5655353138576f7659796f684833554a37504b7a483355644a44425a4e50227d",
+      9757618
+     ],
+     [
+      "\u0015\u0005{\"role\": \"miner\", \"model\": \"Cargile/dunlin-790\", \"revision\": \"fc23fb6ed5fb4581ea1a3ade68e5e7cfa1ea712a\", \"chute_id\": \"5ef24c06-03c4-5a06-9214-168d7cfbc1ae\", \"slug\": \"baby-turbo-222-turbovision-cargile-fish\", \"hotkey\": \"5E59tcLqceUgPN665KVU518WovYyohH3UJ7PKzH3UdJDBZNP\", \"element_id\": \"manako/Detect-room-dirtiness-detection\"}",
+      9760296
+     ],
+     [
+      "\u0015\u0005{\"role\": \"miner\", \"model\": \"Cargile/dunlin-790\", \"revision\": \"fc23fb6ed5fb4581ea1a3ade68e5e7cfa1ea712a\", \"chute_id\": \"5ef24c06-03c4-5a06-9214-168d7cfbc1ae\", \"slug\": \"baby-turbo-222-turbovision-cargile-fish\", \"hotkey\": \"5E59tcLqceUgPN665KVU518WovYyohH3UJ7PKzH3UdJDBZNP\", \"element_id\": \"manako/Detect-room-dirtiness-detection\"}",
+      9771297
+     ]
+    ]
+   },
+   "hf_branch_main": {
+    "hotkey": "5CFjWA9g8QQ169ts94zBAV1NxJ8FA7p415JVTXiQadcqjLWn",
+    "uid": null,
+    "commitment_of": null,
+    "revealed": [
+     [
+      "Q\u0003{\"model\": \"mohantesting/ultravision-02\", \"revision\": \"main\", \"chute_id\": \"e841e7cb-6712-5ae8-8f7e-ddab8804f945\", \"slug\": \"mohantesting-ultravision02\", \"hotkey\": \"5CFjWA9g8QQ169ts94zBAV1NxJ8FA7p415JVTXiQadcqjLWn\"}",
+      6934374
+     ]
+    ]
+   },
+   "oci_private": {
+    "hotkey": "5C55BngPeWcsPMFYTpxiGfH5qgW75BY9iKxPJLEwFnrcY6kL",
+    "uid": null,
+    "commitment_of": null,
+    "revealed": [
+     [
+      "\t\u0005{\"role\": \"miner\", \"track\": \"private\", \"image_repo\": \"ghcr.io/michaelcarney0401-oss/pt-cricket-solution\", \"image_tag\": \"v2\", \"image_digest\": \"sha256:9558931ffd75949d95f13c4cef8978342d01e523ac1edecbc119f98801f224e1\", \"element_id\": \"manako/DetectCricketDelivery\", \"hotkey\": \"5C55BngPeWcsPMFYTpxiGfH5qgW75BY9iKxPJLEwFnrcY6kL\"}",
+      8720928
+     ],
+     [
+      "\t\u0005{\"role\": \"miner\", \"track\": \"private\", \"image_repo\": \"ghcr.io/michaelcarney0401-oss/pt-cricket-solution\", \"image_tag\": \"v2\", \"image_digest\": \"sha256:f342f4eeb62517cf439eaa81a868de9ccfb3fc680a8ee4ec3578d196a27b8626\", \"element_id\": \"manako/DetectCricketDelivery\", \"hotkey\": \"5C55BngPeWcsPMFYTpxiGfH5qgW75BY9iKxPJLEwFnrcY6kL\"}",
+      8753136
+     ],
+     [
+      "\t\u0005{\"role\": \"miner\", \"track\": \"private\", \"image_repo\": \"ghcr.io/michaelcarney0401-oss/pt-cricket-solution\", \"image_tag\": \"v2\", \"image_digest\": \"sha256:9182e0513976f668ed0c9e326cff2b0be9d99b8464ef0bb3ab0aea9dec165b57\", \"element_id\": \"manako/DetectCricketDelivery\", \"hotkey\": \"5C55BngPeWcsPMFYTpxiGfH5qgW75BY9iKxPJLEwFnrcY6kL\"}",
+      8753496
+     ]
+    ]
+   },
+   "oci_bad_digest": {
+    "hotkey": "5DPw3QgJyhVJLe2LN97pyVxxepgTA6T8wbjDKsC3ccBZCimD",
+    "uid": 3,
+    "commitment_of": null,
+    "revealed": [
+     [
+      "0xc1047b22726f6c65223a20226d696e6572222c2022747261636b223a202270726976617465222c2022696d6167655f7265706f223a2022676863722e696f2f7477316e7065616b732f70742d736f6c7574696f6e222c2022696d6167655f746167223a202276332e302e31222c2022696d6167655f646967657374223a20227368613235363a36636135393962363165646438363339333662396361366464653730313333393164623633323261326261623662646432626136323064343465633663653038222c2022656c656d656e745f6964223a20226d616e616b6f2f446574656374466f6f7462616c6c4576656e74222c2022686f746b6579223a2022354450773351674a7968564a4c65324c4e39377079567878657067544136543877626a444b7343336363425a43696d44227d",
+      9717590
+     ],
+     [
+      "0xbd047b22726f6c65223a20226d696e6572222c2022747261636b223a202270726976617465222c2022696d6167655f7265706f223a2022676863722e696f2f6c6f7665696e6b65792f66616c6c696e6c6f7665222c2022696d6167655f746167223a202276302e302e30222c2022696d6167655f646967657374223a20227368613235363a30363366373164363662643466393239336234653864356331633538316635333466646633353366303838633037396238333736386338373662636132396134222c2022656c656d656e745f6964223a20226d616e616b6f2f446574656374466f6f7462616c6c4576656e74222c2022686f746b6579223a2022354450773351674a7968564a4c65324c4e39377079567878657067544136543877626a444b7343336363425a43696d44227d",
+      9720522
+     ],
+     [
+      "0xc5047b22726f6c65223a20226d696e6572222c2022747261636b223a202270726976617465222c2022696d6167655f7265706f223a2022676863722e696f2f6e6976616e6b6f3930302f70742d736f6c7574696f6e222c2022696d6167655f746167223a202276312e342e33222c2022696d6167655f646967657374223a20227368613235363a32326132373462383064313834363562323165623432373662376665326630613834393533663263643034313534366666623132353361623639646463616363222c2022656c656d656e745f6964223a20226d616e616b6f2f446574656374466f6f7462616c6c4576656e74222c2022686f746b6579223a2022354450773351674a7968564a4c65324c4e39377079567878657067544136543877626a444b7343336363425a43696d44227d",
+      9721110
+     ],
+     [
+      "=\u0003{\"role\": \"miner\", \"track\": \"private\", \"image_repo\": \"ghcr.io/twlnpeaks/pt-solution\", \"image_tag\": \"v1.0.0\", \"image_digest\": \"\", \"element_id\": \"\", \"hotkey\": \"5DPw3QgJyhVJLe2LN97pyVxxepgTA6T8wbjDKsC3ccBZCimD\"}",
+      9722237
+     ],
+     [
+      "0xc1047b22726f6c65223a20226d696e6572222c2022747261636b223a202270726976617465222c2022696d6167655f7265706f223a2022676863722e696f2f74776c6e7065616b732f70742d736f6c7574696f6e222c2022696d6167655f746167223a202276312e302e30222c2022696d6167655f646967657374223a20227368613235363a31366238366166383336626532646332633764343565626234656236393062326437376163313866363965613965313731346366363666653362353935346537222c2022656c656d656e745f6964223a20226d616e616b6f2f446574656374466f6f7462616c6c4576656e74222c2022686f746b6579223a2022354450773351674a7968564a4c65324c4e39377079567878657067544136543877626a444b7343336363425a43696d44227d",
+      9722241
+     ],
+     [
+      "0xc1047b22726f6c65223a20226d696e6572222c2022747261636b223a202270726976617465222c2022696d6167655f7265706f223a2022676863722e696f2f74776c6e7065616b732f70742d736f6c7574696f6e222c2022696d6167655f746167223a202276312e302e30222c2022696d6167655f646967657374223a20227368613236353a31366238366166383336626532646332633764343565626234656236393062326437376163313866363965613965313731346366363666653362353935346537222c2022656c656d656e745f6964223a20226d616e616b6f2f446574656374466f6f74626f6c6c4576656e74222c2022686f746b6579223a2022354450773351674a7968564a4c65324c4e39377079567878657067544136543877626a444b7343336363425a43696d44227d",
+      9722253
+     ]
+    ]
+   },
+   "validator_record": {
+    "hotkey": "5CJQ7NPaVifP2dops1f9Y9peWT124sbyg4eH6AKzsjJqmKis",
+    "uid": 112,
+    "commitment_of": null,
+    "revealed": [
+     [
+      "0xa1037b22726f6c65223a202276616c696461746f72222c2022686f746b6579223a202235434a51374e50615669665032646f70733166395939706557543132347362796734654836414b7a736a4a716d4b6973222c2022696e6465785f75726c223a202268747470733a2f2f33366337663661313762613430343436346266333730306537663638306463372e72322e636c6f7564666c61726573746f726167652e636f6d2f73636f7265766973696f6e2f696e6465782e6a736f6e222c202263687574655f6e616d65223a20226b72616b656e7374616b6564222c202276657273696f6e223a20317d",
+      7364898
+     ],
+     [
+      "i\u0003{\"role\": \"validator\", \"hotkey\": \"5CJQ7NPaVifP2dops1f9Y9peWT124sbyg4eH6AKzsjJqmKis\", \"index_url\": \"https://pub-87cef6c0d07f49e68eba7912f8690628.r2.dev/scorevision/index.json\", \"chute_name\": \"krakenstaked\", \"version\": 1}",
+      7580584
+     ],
+     [
+      "u\u0003{\"role\": \"central_validator\", \"hotkey\": \"5CJQ7NPaVifP2dops1f9Y9peWT124sbyg4eH6AKzsjJqmKis\", \"index_url\": \"https://pub-87cef6c0d07f49e68eba7912f8690628.r2.dev/manako/index.json\", \"chute_name\": \"krakenstaked\", \"version\": 1}",
+      7616677
+     ]
+    ]
+   },
+   "not_json": {
+    "hotkey": "5HYXhoy2dQLyecFguMq2Easgp886aAYJ2gYWcYa4WR3UKR4u",
+    "uid": null,
+    "commitment_of": {
+     "deposit": 0,
+     "block": 8148082,
+     "info": {
+      "fields": [
+       {
+        "Raw58": "0x68747470733a2f2f706172616772617068732d7072696365732d647265772d656c656374696f6e732e747279636c6f7564666c6172652e636f6d"
+       }
+      ]
+     }
+    },
+    "revealed": []
+   }
+  },
+  "17": {
+   "generic_json": {
+    "hotkey": "5C4kec5Hxri5Ux7KanfpYyvb4CDncq5wVvufco1UnU59WqAs",
+    "uid": 127,
+    "commitment_of": null,
+    "revealed": [
+     [
+      "E\u0001{\"repo\": \"SomPeer/fenwold\", \"commit\": \"d8cd089a740a9eca8b0f19060c3f7c26c2c78ba9\"}",
+      9659508
+     ],
+     [
+      "U\u0001{\"repo\": \"SomPeer/corbie-moss\", \"commit\": \"92db32fd01038f15f343c15cdb59210ad1fd3930\"}",
+      9693710
+     ],
+     [
+      "U\u0001{\"repo\": \"SomPeer/corbie-moss\", \"commit\": \"fc69815626d4e5466b219ed2d32cc142369448d7\"}",
+      9697698
+     ],
+     [
+      "U\u0001{\"repo\": \"SomPeer/corbie-moss\", \"commit\": \"a56b38d9962eb5c479cfd824db465e93aa11c36f\"}",
+      9706574
+     ],
+     [
+      "Q\u0001{\"repo\": \"SomPeer/larch-fell\", \"commit\": \"6c1c71c6fa0044d8b2d8fc15a329cc53adba26f7\"}",
+      9715498
+     ],
+     [
+      "Y\u0001{\"repo\": \"SomPeer/brock-hollow\", \"commit\": \"0e54071a52d240bc57682954df40b1447ec103ca\"}",
+      9742446
+     ],
+     [
+      "Y\u0001{\"repo\": \"SomPeer/curlew-garth\", \"commit\": \"cbd6c91305b658270409ceea43e21b607794db5b\"}",
+      9750168
+     ],
+     [
+      "U\u0001{\"repo\": \"SomPeer/plover-mere\", \"commit\": \"e2d8bf9374579f844c3a38e1001b29a453a7db06\"}",
+      9759131
+     ],
+     [
+      "]\u0001{\"repo\": \"SomPeer/dotterel-hope\", \"commit\": \"d0b1dfae7ff3cecbe7da73ce91a847131c374318\"}",
+      9762300
+     ],
+     [
+      "U\u0001{\"repo\": \"SomPeer/sundew-moss\", \"commit\": \"9d5f99d0dae25764886f2ee119dae18143b8d95f\"}",
+      9770246
+     ]
+    ]
+   }
+  }
+ }
+}
