@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "uv==0.14.0"
+      - run: uv sync --frozen
+      # The suite is offline (a socket guard fails any test that opens a connection).
+      # Pulling the digest-pinned build image lets the real network-isolated rebuild
+      # tests run instead of skipping.
+      - run: uv run bittefy rebuild pull
+      - run: uv run pytest -rs
+
+  determinism:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install "uv==0.14.0"
+      - run: uv sync --frozen
+      - run: uv run bittefy rebuild pull
+      - run: uv run bittefy rebuild local tests/fixtures/rebuild/demo_pkg --epoch 1700000000 --twice --out dist
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t bittefy:ci .
+      - run: docker run --rm bittefy:ci analyze tests/fixtures/analysis/clean_miner

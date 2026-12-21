@@ -9,7 +9,7 @@ These are separate verdicts on purpose. An artifact can match its commitment exa
 
 > **Core principle.** The hash Bittefy compares is never taken from the caller. It is always read from the chain. The API accepts `{netuid, hotkey}`, rejects any other field (a hash included), and finds the declared hash itself.
 
-Hackathon: 2026 Bittensor Global Hackathon, Track 2 (Developer Tools & Infrastructure). See [JUDGE.md](JUDGE.md) to check every claim in this README with a single command, and [docs/JUDGING.md](docs/JUDGING.md) for how the work maps to the judging criteria.
+Hackathon: 2026 Bittensor Global Hackathon, Track 2 (Developer Tools & Infrastructure). [JUDGE.md](JUDGE.md) walks through checking each claim in this README, one command per step. [docs/JUDGING.md](docs/JUDGING.md) maps the work to the judging criteria, and [docs/GO_TO_MARKET.md](docs/GO_TO_MARKET.md) covers who uses it and how it spreads.
 
 ## The problem
 
