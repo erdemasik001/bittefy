@@ -53,7 +53,7 @@ docker compose run --rm bittefy analyze tests/fixtures/analysis/sn44_pattern
 Expected:
 
 * `behaviour   FLAGGED(17)`, exit code 1
-* findings from all eight rule families the incident used: `PLACEHOLDER_MODEL` (input returned unchanged; hash-keyed answer table), `ENV_FINGERPRINT`, `CREDENTIAL_READ`, `OUTBOUND_EXFIL`, `WEIGHT_MANIPULATION`, `README_CODE_DRIFT`, `OBFUSCATION`
+* findings from seven rules, every pattern the incident used: `PLACEHOLDER_MODEL` (input returned unchanged; hash-keyed answer table), `ENV_FINGERPRINT`, `CREDENTIAL_READ`, `OUTBOUND_EXFIL`, `WEIGHT_MANIPULATION`, `README_CODE_DRIFT`, `OBFUSCATION` (the eighth, `DYNAMIC_EXEC`, has its own tests)
 
 Then the clean reference:
 
@@ -90,10 +90,14 @@ Expected: `ARTIFACT_MATCHES_COMMITMENT 2ba0f219e46e4c70`.
 ## 6. Metrics
 
 ```bash
-curl -s localhost:8000/metrics | grep -E '^bittefy_(verifications|verify_requests_total)\{'
+curl -s localhost:8000/metrics | grep -E '^bittefy_(hotkeys|verify_requests_total)\{'
 ```
 
-Expected: one line per (subnet, origin, verdict), with the same counts as the explorer, and `bittefy_verify_requests_total{result="ok"} 1`.
+Expected:
+
+* `bittefy_hotkeys{netuid,origin,provenance}` has the same counts as the explorer: each hotkey's latest verification, so SN65 adds up to its 55 hotkeys.
+* `bittefy_verify_requests_total{result="ok"} 1`.
+* `bittefy_verifications_stored` counts every stored row, history included.
 
 ## 7. Watch mode
 

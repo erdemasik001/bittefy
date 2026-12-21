@@ -145,20 +145,26 @@ def test_summary_uses_each_hotkeys_latest_verification(app, store, cases, filled
 
 
 def test_metrics_counts_match_the_registry(app, filled):
-    app.post("/verify", json={"netuid": 44, "hotkey": HK}, headers=AUTH)
+    app.post("/verify", json={"netuid": 44, "hotkey": HK}, headers=AUTH)  # HK on SN44 again: history grows
     app.post("/verify", json={"netuid": 65, "hotkey": HK2}, headers=AUTH)
     text = app.get("/metrics").text
     series = dict(re.findall(r"^(bittefy_\w+\{[^}]*\}) (\d+)$", text, re.M))
 
-    assert series['bittefy_verifications{netuid="65",origin="chain",provenance="MISMATCH"}'] == "1"
-    assert series['bittefy_verifications{netuid="65",origin="chain",provenance="ARTIFACT_MATCHES_COMMITMENT"}'] == "1"
-    assert series['bittefy_verifications{netuid="44",origin="chain",provenance="ARTIFACT_MATCHES_COMMITMENT"}'] == "2"
-    assert series['bittefy_verifications_behaviour{netuid="65",origin="demo",behaviour="FLAGGED"}'] == "1"
+    # Current state: one count per hotkey, from its latest verification -- what the explorer shows.
+    assert series['bittefy_hotkeys{netuid="65",origin="chain",provenance="MISMATCH"}'] == "1"
+    assert series['bittefy_hotkeys{netuid="65",origin="chain",provenance="ARTIFACT_MATCHES_COMMITMENT"}'] == "1"
+    assert series['bittefy_hotkeys{netuid="44",origin="chain",provenance="ARTIFACT_MATCHES_COMMITMENT"}'] == "1"
+    # the POSTed SN44 result is older (verified_at) than the stored clean one, so the latest stays CLEAN
+    assert series['bittefy_hotkeys_behaviour{netuid="44",origin="chain",behaviour="CLEAN"}'] == "1"
+    assert series['bittefy_hotkeys_behaviour{netuid="65",origin="demo",behaviour="FLAGGED"}'] == "1"
+    s44 = app.get("/subnets/44/summary").json()
+    assert s44["hotkeys"] == 1 and s44["provenance"] == {"ARTIFACT_MATCHES_COMMITMENT": 1}
+    # History: every stored row.
+    assert series['bittefy_verifications_stored{netuid="44",origin="chain"}'] == "2"
+    assert series['bittefy_verifications_stored{netuid="65",origin="demo"}'] == "3"
     assert series['bittefy_verify_requests_total{result="ok"}'] == "1"
     assert series['bittefy_verify_requests_total{result="fetch_failed"}'] == "1"
     assert int(series['bittefy_findings{rule_id="PLACEHOLDER_MODEL",severity="high"}']) > 0
-    total_rows = sum(int(v) for k, v in series.items() if k.startswith("bittefy_verifications{"))
-    assert total_rows == 7  # 6 seeded + 1 POST
     assert "# TYPE bittefy_verify_requests_total counter" in text
 
 

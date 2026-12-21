@@ -33,17 +33,21 @@ def render(counts: dict, requests: RequestCounter, version: str) -> str:
         "# HELP bittefy_info Bittefy build information.",
         "# TYPE bittefy_info gauge",
         f"bittefy_info{_labels(version=version)} 1",
-        "# HELP bittefy_verifications Stored verifications by subnet, origin and provenance verdict.",
-        "# TYPE bittefy_verifications gauge",
+        "# HELP bittefy_hotkeys Hotkeys by provenance verdict of their latest verification (as the explorer shows).",
+        "# TYPE bittefy_hotkeys gauge",
     ]
     for netuid, origin, prov, n in sorted(counts["provenance"]):
-        out.append(f"bittefy_verifications{_labels(netuid=netuid, origin=origin, provenance=prov)} {n}")
-    out += ["# HELP bittefy_verifications_behaviour Stored verifications by behaviour verdict.",
-            "# TYPE bittefy_verifications_behaviour gauge"]
+        out.append(f"bittefy_hotkeys{_labels(netuid=netuid, origin=origin, provenance=prov)} {n}")
+    out += ["# HELP bittefy_hotkeys_behaviour Hotkeys by behaviour verdict of their latest verification.",
+            "# TYPE bittefy_hotkeys_behaviour gauge"]
     for netuid, origin, beh, n in sorted(counts["behaviour"], key=lambda r: (r[0], r[1], r[2] or "")):
-        out.append(f"bittefy_verifications_behaviour"
+        out.append(f"bittefy_hotkeys_behaviour"
                    f"{_labels(netuid=netuid, origin=origin, behaviour=beh or 'NOT_ANALYSED')} {n}")
-    out += ["# HELP bittefy_findings Static-analysis findings in stored verifications.",
+    out += ["# HELP bittefy_verifications_stored Verifications kept in the registry, history included.",
+            "# TYPE bittefy_verifications_stored gauge"]
+    for netuid, origin, n in sorted(counts["stored"]):
+        out.append(f"bittefy_verifications_stored{_labels(netuid=netuid, origin=origin)} {n}")
+    out += ["# HELP bittefy_findings Static-analysis findings in each hotkey's latest verification.",
             "# TYPE bittefy_findings gauge"]
     for (rule, sev), n in sorted(counts["findings"].items()):
         out.append(f"bittefy_findings{_labels(rule_id=rule, severity=sev)} {n}")

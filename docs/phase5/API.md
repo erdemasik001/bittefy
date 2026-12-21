@@ -19,7 +19,7 @@ The OpenAPI docs are served at `/docs`.
 | `GET` | `/subnets` | Subnets present in the registry. |
 | `GET` | `/subnets/{netuid}/summary` | Provenance and behaviour distributions over each hotkey's latest verification, plus findings by rule and `flagged_and_matching`. |
 | `GET` | `/health` | Registry reachable; whether `POST /verify` is enabled. |
-| `GET` | `/metrics` | Prometheus text: `bittefy_verifications{netuid,origin,provenance}`, `bittefy_verifications_behaviour{…}`, `bittefy_findings{rule_id,severity}`, `bittefy_verify_requests_total{result}`. |
+| `GET` | `/metrics` | Prometheus text: `bittefy_hotkeys{netuid,origin,provenance}` and `bittefy_hotkeys_behaviour{…}` (each hotkey's latest verification, as the explorer shows), `bittefy_verifications_stored{netuid,origin}` (history), `bittefy_findings{rule_id,severity}`, `bittefy_verify_requests_total{result}`. |
 
 ## Registry
 

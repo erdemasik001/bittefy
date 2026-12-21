@@ -166,17 +166,23 @@ class Store:
                      "last_verified_at": t.isoformat() if t else None} for n, o, c, h, t in s.execute(q)]
 
     def counts(self) -> dict:
-        """Totals for /metrics, over every stored verification."""
+        """For /metrics. Current state = each hotkey's latest verification (what the explorer shows);
+        ``stored`` counts every row kept, history included."""
+        latest = VerificationRow.id.in_(self._latest_ids())
         with self._session() as s:
             prov = s.execute(select(VerificationRow.netuid, VerificationRow.origin, VerificationRow.provenance,
-                                    func.count()).group_by(VerificationRow.netuid, VerificationRow.origin,
-                                                           VerificationRow.provenance)).all()
+                                    func.count()).where(latest).group_by(VerificationRow.netuid,
+                                                                         VerificationRow.origin,
+                                                                         VerificationRow.provenance)).all()
             beh = s.execute(select(VerificationRow.netuid, VerificationRow.origin, VerificationRow.behaviour,
-                                   func.count()).group_by(VerificationRow.netuid, VerificationRow.origin,
-                                                          VerificationRow.behaviour)).all()
-            findings = s.execute(select(VerificationRow.document)).scalars().all()
+                                   func.count()).where(latest).group_by(VerificationRow.netuid,
+                                                                        VerificationRow.origin,
+                                                                        VerificationRow.behaviour)).all()
+            stored = s.execute(select(VerificationRow.netuid, VerificationRow.origin, func.count())
+                               .group_by(VerificationRow.netuid, VerificationRow.origin)).all()
+            docs = s.execute(select(VerificationRow.document).where(latest)).scalars().all()
         rules: Counter = Counter()
-        for doc in findings:
+        for doc in docs:
             for f in (doc.get("analysis") or {}).get("findings", []):
                 rules[(f["rule_id"], f["severity"])] += 1
-        return {"provenance": prov, "behaviour": beh, "findings": rules}
+        return {"provenance": prov, "behaviour": beh, "findings": rules, "stored": stored}
