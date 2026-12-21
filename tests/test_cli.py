@@ -66,3 +66,17 @@ def test_verify_command(monkeypatch, capsys):
     hk = entry(44, "hf_branch_main")["hotkey"]
     assert cli.main(["verify", "--netuid", "44", "--hotkey", hk, "--json"]) == 2
     assert json.loads(capsys.readouterr().out)["verdict"]["provenance"] == "UNPINNED"
+
+
+def test_verify_transport_error_is_not_a_verdict(monkeypatch, capsys):
+    from bittefy.artifact.fetch import FetchFailed
+
+    class Broken:
+        def list_files(self, ref):
+            raise FetchFailed("list: timeout (after 4 attempts)")
+
+    monkeypatch.setattr(cli, "HFSource", lambda: Broken())
+    hk = entry(65, "demo_uid220")["hotkey"]
+    assert cli.main(["verify", "--netuid", "65", "--hotkey", hk]) == 3
+    err = capsys.readouterr().err
+    assert "no verdict was produced" in err

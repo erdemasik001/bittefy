@@ -12,7 +12,7 @@ from typing import Optional, Sequence
 from bittefy import __version__
 from bittefy.chain import ChainClient, read_hotkey, read_subnet
 from bittefy.chain.parsers import PARSERS
-from bittefy.artifact.fetch import HFSource
+from bittefy.artifact.fetch import FetchFailed, HFSource
 from bittefy.verify import verify
 from bittefy.models import Commitment, Verification
 from bittefy.serialize import commitment_to_dict, verification_to_dict
@@ -95,16 +95,23 @@ def _print_verification(v: Verification) -> None:
             print(f"            {sha}  {path}")
 
 
-# Exit codes: 0 match, 1 mismatch, 2 could not verify (missing, unpinned, ...).
+# Exit codes: 0 match, 1 mismatch, 2 could not verify (missing, unpinned, ...), 3 transport error.
 EXIT = {"ARTIFACT_MATCHES_COMMITMENT": 0, "VERIFIED": 0, "MISMATCH": 1, "REBUILD_MISMATCH": 1}
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
     source = HFSource()
     workdir = Path(args.workdir) if args.workdir else None
-    with ChainClient(args.network) as client:
-        v = verify(client, args.netuid, args.hotkey, source, mode=args.mode, block=args.block,
-                   parser=args.parser, workdir=workdir)
+    try:
+        with ChainClient(args.network) as client:
+            v = verify(client, args.netuid, args.hotkey, source, mode=args.mode, block=args.block,
+                       parser=args.parser, workdir=workdir)
+    except FetchFailed as exc:
+        print(f"error: could not fetch the artifact: {exc}", file=sys.stderr)
+        print("no verdict was produced; this is a transport failure, not evidence about the artifact.\n"
+              "retry, use --workdir to resume partial downloads, or set HF_HUB_DISABLE_XET=1 "
+              "to download over plain HTTP", file=sys.stderr)
+        return 3
     if args.json:
         json.dump(verification_to_dict(v), sys.stdout, indent=1)
         print()

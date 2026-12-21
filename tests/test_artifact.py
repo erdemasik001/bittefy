@@ -202,3 +202,42 @@ def test_hfsource_never_fetches_unpinned():
     with pytest.raises(UnpinnedReference):
         HFSource(api=api, downloader=lambda *a, **k: calls.append("dl")).list_files(SourceRef("hf", "a/b", "main"))
     assert calls == []
+
+
+def test_hfsource_retries_transient_download_errors():
+    calls, sleeps = [], []
+
+    def flaky(repo, path, **kw):
+        calls.append(path)
+        if len(calls) < 3:
+            raise RuntimeError("CAS Client Error: error decoding response body")
+        return "/tmp/file"
+
+    src = HFSource(api=_api(lambda *a, **k: None), downloader=flaky, sleep=sleeps.append)
+    assert str(src.fetch_file(REF, "w.gguf", __import__("pathlib").Path("/tmp"))) == "/tmp/file"
+    assert len(calls) == 3 and sleeps == [2.0, 4.0]
+
+
+def test_hfsource_gives_up_with_fetch_failed():
+    from bittefy.artifact.fetch import FetchFailed
+
+    def down(repo, path, **kw):
+        raise ConnectionError("reset")
+
+    src = HFSource(api=_api(lambda *a, **k: None), downloader=down, attempts=2, sleep=lambda s: None)
+    with pytest.raises(FetchFailed, match="after 2 attempts"):
+        src.fetch_file(REF, "w.gguf", __import__("pathlib").Path("/tmp"))
+
+
+def test_hfsource_does_not_retry_not_found():
+    from huggingface_hub import errors
+
+    calls = []
+
+    def gone(repo, **kw):
+        calls.append(1)
+        raise errors.RepositoryNotFoundError("gone", response=_Resp())
+
+    with pytest.raises(ArtifactMissing):
+        HFSource(api=_api(gone), downloader=lambda *a, **k: None, sleep=lambda s: None).list_files(REF)
+    assert calls == [1]
