@@ -32,10 +32,11 @@ The limits are documented: weights cannot be rebuilt, so `VERIFIED` requires a d
 
 | Item | Where |
 | --- | --- |
-| Repository | *(GitHub URL, once published)* |
+| Repository | https://github.com/erdemasik001/bittefy (MIT) |
 | Setup + technical docs | `README.md`, `docs/phase*/` |
+| CI | https://github.com/erdemasik001/bittefy/actions/workflows/ci.yml: tests including real rebuilds, determinism, image build |
 | Working prototype | `docker compose up -d --build` → http://localhost:8000 |
-| One-command judge walkthrough | `JUDGE.md` |
+| Step-by-step judge walkthrough | `JUDGE.md` |
 | Demo video | *(link after recording; script: `docs/DEMO.md`)* |
 | Go-to-market summary | `docs/GO_TO_MARKET.md` |
 | Pre-existing work disclosure | `docs/DISCLOSURE.md` |
@@ -44,7 +45,7 @@ The limits are documented: weights cannot be rebuilt, so `VERIFIED` requires a d
 ## Checklist (spec §11)
 
 - [x] Project overview: name, description, Track 2 (above)
-- [ ] Open-source GitHub repo with setup instructions and technical docs. *Docs are done; the repo is not yet published.*
+- [x] Open-source GitHub repo with setup instructions and technical docs: https://github.com/erdemasik001/bittefy (MIT; CI green)
 - [x] Working prototype (CLI, API, explorer, watch; `docker compose up`)
 - [ ] Demo video. *Script ready in `docs/DEMO.md`; recording is up to the author.*
 - [x] Written go-to-market summary (`docs/GO_TO_MARKET.md`)

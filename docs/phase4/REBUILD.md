@@ -55,6 +55,7 @@ A rebuild only runs after `declared == artifact`. A `MISMATCH` never triggers a 
 ## Results (done criteria)
 
 * **Deterministic:** `tests/fixtures/rebuild/demo_pkg` was built twice in real docker and gave the same bytes, `a0277fd0…58be8b2`. Every zip entry is dated `SOURCE_DATE_EPOCH` (2023-11-14 22:13:20).
+* **Across machines:** GitHub Actions (linux/amd64) built the same wheel byte for byte, `a0277fd0…58be8b2`, as the arm64 Mac used in development ([CI run](https://github.com/erdemasik001/bittefy/actions/runs/50902584776), job `determinism`).
 * **VERIFIED:** the demo wheel, its declared source and an SN65-format commitment of its sha256, rebuilt for real in docker (`tests/test_rebuild.py::test_real_end_to_end_verified_and_rebuild_mismatch`).
 * **REBUILD_MISMATCH:** same commitment and wheel, with the declared source deliberately corrupted (IoU replaced with `return 1.0`). Axis 1 still matches (`declared == artifact`); the rebuild gives a different hash.
 * **Live mainnet:** `bittefy verify --netuid 65 --hotkey 5CdC… --rebuild` → `ARTIFACT_MATCHES_COMMITMENT`, "no bittefy.build.json at this revision: no source is declared…".

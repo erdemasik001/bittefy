@@ -1,5 +1,7 @@
 # Bittefy
 
+[![ci](https://github.com/erdemasik001/bittefy/actions/workflows/ci.yml/badge.svg)](https://github.com/erdemasik001/bittefy/actions/workflows/ci.yml)
+
 **Bittefy verifies the artifacts miners commit on Bittensor subnets.** It reads a miner's commitment from the chain, fetches the artifact the commitment points at from Hugging Face at exactly the committed revision, and checks two things:
 
 1. **Provenance:** is the artifact byte-for-byte what the chain commits to, and, where the miner declares a build, does the declared source rebuild it?
