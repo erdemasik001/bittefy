@@ -1,0 +1,19 @@
+[project]
+name = "bittefy"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "Erdem Asik", email = "erdem.asik001@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "bittensor>=11.3,<11.4",
+    "huggingface-hub>=2.8.0",
+]
+
+[project.scripts]
+bittefy = "bittefy:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"

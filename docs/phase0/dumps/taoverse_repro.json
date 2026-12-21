@@ -1,0 +1,62 @@
+[
+ {
+  "repo": "Grayx/jpii_11",
+  "commit": "fa3a6adedbf1080e8db94d8c85d7bbd46ef44da5",
+  "hotkey": "5CAxAUyJU6RyDshy1LLQQdYjDKEZzNDx3JGq1eZNYMXJ1PbV",
+  "declared_secure_hash": "GLlzjzpAFLhk7rlfEx/JcDC0FE/I2WBNdeCakmh446Y=",
+  "match": [
+   "no_readme_gitattr",
+   "ArBiQ1domFqENTtS+2uYzyGfr9X4Sq2MLZs7UcLNfU0="
+  ]
+ },
+ {
+  "repo": "Grayx/jpii_10",
+  "commit": "3d7322827c2c987bbd407c372b1b93231865f711",
+  "hotkey": "5DhpwLf4YKYeAzssMak7jgEgh3HLpKcP1sFSMfBxYAfCwVgw",
+  "declared_secure_hash": "duJPDSLIHQFtzo47W1H0kdkDHR7asw77c/yDX7Nx08I=",
+  "match": [
+   "no_readme_gitattr",
+   "Bg3ZvhrAbedpgK2+wTXJX6FsOA9lBwl4TlE/vQjC3C4="
+  ]
+ },
+ {
+  "repo": "Grayx/jpii_9",
+  "commit": "f062f70330802fa7be0daed1249a745db36de0ac",
+  "hotkey": "5GenX1vJKjUG96BF1utS9HnRttUjexpirF8Z3RasTij5mtPb",
+  "declared_secure_hash": "mQLKAYiNcUompJPGmzIj+IRjQLOrg47NlVLPJ4UPUls=",
+  "match": [
+   "no_readme_gitattr",
+   "HlVwvYOnKNvxDQOhL+EabdWMGPWB66tT9yfYmgdo/KI="
+  ]
+ },
+ {
+  "repo": "Grayx/jpii_8",
+  "commit": "e29da1b901ad7de57f01adaf81eab5e5a67af87d",
+  "hotkey": "5ECfZfC3WdMjYqsKQ7vtTky9CMUZ4NzrstQUTvdwdotSaSTg",
+  "declared_secure_hash": "7Y8PT21jqufEDwzcRHbbh7qGLaU3QRRDc6fXZqYVbBg=",
+  "match": [
+   "no_readme_gitattr",
+   "fnOXlIr89zfoC6G4sSfTwWaT/xU7xDQ5K/OrzzUwq0I="
+  ]
+ },
+ {
+  "repo": "Grayx/jpii_7",
+  "commit": "b0183ca581d577cbdfff8c821e0e0af070bdc26f",
+  "hotkey": "5FpXsosnB2b14btox2beSkDmPMtdoRrMX9LLPYJDcbwYkUp2",
+  "declared_secure_hash": "21Y+/TTanqJNcZNXYYMoEHDX9mYqKXeyDKONBsZxoWY=",
+  "match": [
+   "no_readme_gitattr",
+   "4XicWpDS0Q1+rg5iyi7l9Mh6i4CCFo1YQWPIPea0nP4="
+  ]
+ },
+ {
+  "repo": "Grayx/jpii_1",
+  "commit": "4d08b70d4eb2c3698ba44f48b5940424eeaf7f8d",
+  "hotkey": "5C5vatoPEY6Gskf5qVTgLBCetZdezmEWhnDeYKxJPv4F8qhW",
+  "declared_secure_hash": "TQxzjN4cRYjedVB6hFvnQA47GesG2XTWJjB9OqaSov0=",
+  "match": [
+   "no_readme_gitattr",
+   "B8Yz300QPEjSTeHiE3kPTPPm2Y0/I8YMBvUt2VEPdKo="
+  ]
+ }
+]
