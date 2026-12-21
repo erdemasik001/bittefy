@@ -112,3 +112,7 @@ Read these before relying on a verdict.
 ## Disclosure
 
 Bittefy is conceptually derived from Sorofy, the author's earlier Soroban contract verification project. Two design principles carry over: the compared hash comes from the chain, never from the caller; and builds run digest-pinned and network-isolated. The code was written from scratch for this hackathon; no code is shared. Full statement: [docs/DISCLOSURE.md](docs/DISCLOSURE.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

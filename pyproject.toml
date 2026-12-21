@@ -3,6 +3,8 @@ name = "bittefy"
 version = "0.1.0"
 description = "Verifies artifacts committed on Bittensor subnets: chain commitment vs. Hugging Face artifact vs. rebuilt source, plus static analysis of miner code"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Erdem Asik", email = "erdem.asik001@gmail.com" }
 ]
