@@ -21,6 +21,7 @@ from bittefy.chain import ChainClient, read_hotkey
 from bittefy.models import (
     ArtifactDigest,
     Commitment,
+    RebuildResult,
     CommitmentStatus,
     FetchMode,
     HashScheme,
@@ -28,20 +29,23 @@ from bittefy.models import (
     Verdict,
     Verification,
 )
-from bittefy.rebuild.compare import UnsupportedScheme, compare
+from bittefy.rebuild.build import MANIFEST_PATH, rebuild_commitment
+from bittefy.rebuild.compare import UnsupportedScheme, compare, hashes_equal
+from bittefy.rebuild.runner import Runner
 
 TAOVERSE_SCHEMES = (HashScheme.TAOVERSE_SECURE, HashScheme.TAOVERSE_DIR)
 
 
 def _result(netuid: int, hotkey: str, verdict: Verdict, *, commitment: Optional[Commitment] = None,
-            artifact: Optional[ArtifactDigest] = None, analysis: Optional[AnalysisReport] = None) -> Verification:
+            artifact: Optional[ArtifactDigest] = None, analysis: Optional[AnalysisReport] = None,
+            rebuild: Optional[RebuildResult] = None) -> Verification:
     return Verification(
         id=uuid.uuid4().hex,
         netuid=netuid,
         hotkey=hotkey,
         commitment=commitment,
         artifact=artifact,
-        rebuild=None,
+        rebuild=rebuild,
         analysis=analysis,
         verdict=verdict,
         verified_at=datetime.now(timezone.utc),
@@ -78,13 +82,15 @@ def analyze_remote(source: ArtifactSource, ref, files: list[RemoteFile], *,
 
 
 def verify_commitment(c: Commitment, source: ArtifactSource, *, mode: FetchMode = "metadata",
-                      workdir: Optional[Path] = None, analyze: bool = True) -> Verification:
+                      workdir: Optional[Path] = None, analyze: bool = True,
+                      runner: Optional[Runner] = None) -> Verification:
+    """``runner``: rebuild the artifact when it declares a build. None skips the rebuild."""
     analysis: Optional[AnalysisReport] = None
 
     def done(prov: Provenance, reason: str, *, declared: Optional[str] = None, computed: Optional[str] = None,
-             artifact: Optional[ArtifactDigest] = None) -> Verification:
+             artifact: Optional[ArtifactDigest] = None, rebuild: Optional[RebuildResult] = None) -> Verification:
         return _result(c.netuid, c.hotkey, Verdict(prov, reason, declared, computed),
-                       commitment=c, artifact=artifact, analysis=analysis)
+                       commitment=c, artifact=artifact, analysis=analysis, rebuild=rebuild)
 
     if c.status in (CommitmentStatus.SEALED, CommitmentStatus.FAILED):
         return done(Provenance.UNPARSEABLE, f"timelock payload is {c.status.value}; nothing readable to verify")
@@ -131,24 +137,46 @@ def verify_commitment(c: Commitment, source: ArtifactSource, *, mode: FetchMode 
             return done(Provenance.UNSUPPORTED_SOURCE, str(exc), declared=declared.value, artifact=digests[name])
         computed_first = computed_first or computed
         if ok:
-            return done(Provenance.ARTIFACT_MATCHES_COMMITMENT,
-                        f"{declared.scheme.value} matches ({name} file set, {mode} mode); "
-                        "no source is declared, so there is nothing to rebuild",
-                        declared=declared.value, computed=computed, artifact=digests[name])
+            return _after_match(c, source, files, runner, workdir, done, declared=declared.value,
+                                computed=computed, artifact=digests[name],
+                                matched=f"{declared.scheme.value} matches ({name} file set, {mode} mode)")
     return done(Provenance.MISMATCH,
                 f"{declared.scheme.value} on chain differs from the artifact at {ref.revision[:12]} "
                 f"({', '.join(candidates)} file set(s), {mode} mode)",
                 declared=declared.value, computed=computed_first, artifact=digests[candidates[0]])
 
 
+def _after_match(c, source, files, runner, workdir, done, *, declared, computed, artifact, matched) -> Verification:
+    """Axis 1 above ARTIFACT_MATCHES_COMMITMENT needs a rebuild that lands on the chain's hash."""
+    declares_build = any(f.path == MANIFEST_PATH for f in files)
+    if runner is None:
+        why = (f"a build is declared ({MANIFEST_PATH}); rebuild not run" if declares_build
+               else "no source is declared, so there is nothing to rebuild")
+        return done(Provenance.ARTIFACT_MATCHES_COMMITMENT, f"{matched}; {why}",
+                    declared=declared, computed=computed, artifact=artifact)
+    r = rebuild_commitment(c, source, files, runner=runner, workdir=workdir)
+    kw = dict(declared=declared, computed=computed, artifact=artifact, rebuild=r)
+    if r.status == "built":
+        if hashes_equal(declared, r.output_hash, c.declared_hash.scheme):
+            return done(Provenance.VERIFIED, f"{matched}; {r.reason} and the rebuild reproduces the committed hash "
+                                             f"bit for bit ({r.recipe}, {r.image_digest})", **kw)
+        return done(Provenance.REBUILD_MISMATCH,
+                    f"{matched}, but the declared source does not build it: rebuild gave {r.output_hash}", **kw)
+    if r.status in ("failed", "invalid"):
+        return done(Provenance.REBUILD_MISMATCH, f"{matched}, but {r.reason}", **kw)
+    # not_declared / unsupported / unavailable: no evidence about the source either way
+    return done(Provenance.ARTIFACT_MATCHES_COMMITMENT, f"{matched}; {r.reason}", **kw)
+
+
 def verify(client: ChainClient, netuid: int, hotkey: str, source: ArtifactSource, *,
            mode: FetchMode = "metadata", block: Optional[int] = None, parser: Optional[str] = None,
-           workdir: Optional[Path] = None, analyze: bool = True) -> Verification:
+           workdir: Optional[Path] = None, analyze: bool = True,
+           runner: Optional[Runner] = None) -> Verification:
     """Verify one hotkey's current commitment on ``netuid``."""
     c = read_hotkey(client, netuid, hotkey, block=block, parser=parser)
     if c is None:
         return _result(netuid, hotkey, Verdict(Provenance.NO_COMMITMENT, "hotkey has no commitment on this subnet"))
-    return verify_commitment(c, source, mode=mode, workdir=workdir, analyze=analyze)
+    return verify_commitment(c, source, mode=mode, workdir=workdir, analyze=analyze, runner=runner)
 
 
 __all__ = ["verify", "verify_commitment", "FILE_SETS"]

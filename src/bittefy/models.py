@@ -135,12 +135,20 @@ class ArtifactDigest:
 
 @dataclass(frozen=True)
 class RebuildResult:
-    attempted: bool
+    attempted: bool  # False: no build declared, or the build could not be started
     recipe: Optional[str]
-    image_digest: Optional[str]  # sha256:... never a tag
-    output_hash: Optional[str]
+    image_digest: Optional[str]  # repo@sha256:... never a tag
+    output_hash: Optional[str]  # in the declared hash's scheme, comparable with it
     duration_s: float
     log_excerpt: str
+    reason: str = ""  # why it was (not) attempted, or why it failed
+    source: Optional[str] = None  # what was built: "artifact:<path>" or "git:<url>@<sha>"
+    output_path: Optional[str] = None  # the artifact file the build reproduces
+    exit_code: Optional[int] = None
+    # not_declared | unsupported | unavailable: no evidence either way
+    # invalid | failed: the declared build cannot reproduce the artifact
+    # built: it ran; output_hash is the result
+    status: str = "not_declared"
 
 
 class Provenance(str, Enum):

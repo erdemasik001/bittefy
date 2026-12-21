@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from bittefy.analysis import AnalysisReport
-from bittefy.models import ArtifactDigest, Commitment, Verification
+from bittefy.models import ArtifactDigest, Commitment, RebuildResult, Verification
 
 
 def commitment_to_dict(c: Commitment) -> dict[str, Any]:
@@ -39,6 +39,17 @@ def artifact_to_dict(a: Optional[ArtifactDigest]) -> Optional[dict[str, Any]]:
     }
 
 
+def rebuild_to_dict(r: Optional[RebuildResult]) -> Optional[dict[str, Any]]:
+    if r is None:
+        return None
+    return {
+        "status": r.status, "attempted": r.attempted, "reason": r.reason, "recipe": r.recipe,
+        "image_digest": r.image_digest, "source": r.source, "output_path": r.output_path,
+        "output_hash": r.output_hash, "exit_code": r.exit_code, "duration_s": r.duration_s,
+        "log_excerpt": r.log_excerpt,
+    }
+
+
 def analysis_to_dict(r: Optional[AnalysisReport]) -> Optional[dict[str, Any]]:
     if r is None:
         return None
@@ -66,7 +77,7 @@ def verification_to_dict(v: Verification) -> dict[str, Any]:
         },
         "commitment": commitment_to_dict(v.commitment) if v.commitment else None,
         "artifact": artifact_to_dict(v.artifact),
-        "rebuild": None,
+        "rebuild": rebuild_to_dict(v.rebuild),
         "behaviour": v.analysis.status if v.analysis else None,
         "analysis": analysis_to_dict(v.analysis),
         "verified_at": v.verified_at.isoformat(),

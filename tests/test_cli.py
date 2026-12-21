@@ -108,3 +108,11 @@ def test_no_xet_switches_huggingface_hub_to_plain_http(monkeypatch):
 def test_verify_accepts_no_xet():
     args = cli.build_parser().parse_args(["verify", "--netuid", "65", "--hotkey", "x", "--no-xet"])
     assert args.no_xet
+
+
+def test_rebuild_cli_arguments(tmp_path):
+    a = cli.build_parser().parse_args(["verify", "--netuid", "65", "--hotkey", "x", "--rebuild"])
+    assert a.rebuild
+    a = cli.build_parser().parse_args(["rebuild", "local", str(tmp_path), "--twice", "--epoch", "1700000000"])
+    assert a.twice and a.epoch == 1700000000 and a.recipe == "python-wheel"
+    assert cli.main(["rebuild", "local", str(tmp_path / "missing")]) == 2
