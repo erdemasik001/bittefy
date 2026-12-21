@@ -6,33 +6,16 @@ import argparse
 import json
 import sys
 from collections import Counter
-from typing import Any, Optional, Sequence
+from pathlib import Path
+from typing import Optional, Sequence
 
 from bittefy import __version__
 from bittefy.chain import ChainClient, read_hotkey, read_subnet
 from bittefy.chain.parsers import PARSERS
-from bittefy.models import Commitment
-
-
-def commitment_to_dict(c: Commitment) -> dict[str, Any]:
-    ref, dh = c.source_ref, c.declared_hash
-    return {
-        "netuid": c.netuid,
-        "hotkey": c.hotkey,
-        "uid": c.uid,
-        "block": c.block,
-        "status": c.status.value,
-        "parser": c.parser,
-        "parsed": c.parsed is not None,
-        "role": c.parsed.role if c.parsed else None,
-        "competition": c.competition,
-        "source_ref": None if ref is None else {
-            "kind": ref.kind, "repo": ref.repo, "revision": ref.revision, "path": ref.path, "pinned": ref.pinned,
-        },
-        "declared_hash": None if dh is None else {"scheme": dh.scheme.value, "value": dh.value},
-        "extra": dict(c.parsed.extra) if c.parsed else {},
-        "raw_hex": c.raw.hex(),
-    }
+from bittefy.artifact.fetch import HFSource
+from bittefy.verify import verify
+from bittefy.models import Commitment, Verification
+from bittefy.serialize import commitment_to_dict, verification_to_dict
 
 
 def _short(value: Optional[str], n: int) -> str:
@@ -90,6 +73,46 @@ def cmd_chain_commitments(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_verification(v: Verification) -> None:
+    c, a, vd = v.commitment, v.artifact, v.verdict
+    print(f"verdict     {vd.provenance.value}")
+    print(f"reason      {vd.reason}")
+    print(f"subnet      {v.netuid}   hotkey {v.hotkey}")
+    if c is not None:
+        print(f"commitment  block {c.block}  uid {'-' if c.uid is None else c.uid}  {c.status.value}  parser={c.parser}")
+        if c.source_ref is not None:
+            r = c.source_ref
+            print(f"source      {r.kind}:{r.repo}@{r.revision}" + (f"  file={r.path}" if r.path else ""))
+    if c is not None and c.declared_hash is not None:
+        print(f"scheme      {c.declared_hash.scheme.value}")
+    if vd.declared or vd.computed:
+        print(f"declared    {vd.declared or '-'}   (from chain)")
+        print(f"computed    {vd.computed or '-'}   (from artifact)")
+    if a is not None:
+        print(f"artifact    {a.algo}:{a.value}  {a.file_count} files, {a.total_bytes:,} bytes, "
+              f"{a.mode} mode, file set={a.file_set}")
+        for path, sha in a.manifest:
+            print(f"            {sha}  {path}")
+
+
+# Exit codes: 0 match, 1 mismatch, 2 could not verify (missing, unpinned, ...).
+EXIT = {"ARTIFACT_MATCHES_COMMITMENT": 0, "VERIFIED": 0, "MISMATCH": 1, "REBUILD_MISMATCH": 1}
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    source = HFSource()
+    workdir = Path(args.workdir) if args.workdir else None
+    with ChainClient(args.network) as client:
+        v = verify(client, args.netuid, args.hotkey, source, mode=args.mode, block=args.block,
+                   parser=args.parser, workdir=workdir)
+    if args.json:
+        json.dump(verification_to_dict(v), sys.stdout, indent=1)
+        print()
+    else:
+        _print_verification(v)
+    return EXIT.get(v.verdict.provenance.value, 2)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="bittefy", description="Verify artifacts committed on Bittensor subnets.")
     p.add_argument("--version", action="version", version=f"bittefy {__version__}")
@@ -106,6 +129,18 @@ def build_parser() -> argparse.ArgumentParser:
     cm.add_argument("--limit", type=int, default=0)
     cm.add_argument("--json", action="store_true")
     cm.set_defaults(func=cmd_chain_commitments)
+
+    vf = sub.add_parser("verify", help="verify one hotkey's committed artifact against the chain")
+    vf.add_argument("--netuid", type=int, required=True)
+    vf.add_argument("--hotkey", required=True)
+    vf.add_argument("--network", default="finney")
+    vf.add_argument("--block", type=int)
+    vf.add_argument("--parser", choices=sorted(PARSERS))
+    vf.add_argument("--mode", choices=["metadata", "download"], default="metadata",
+                    help="metadata: trust the hub's LFS sha256 (fast); download: re-hash every byte")
+    vf.add_argument("--workdir", help="keep downloads here instead of a temporary directory")
+    vf.add_argument("--json", action="store_true")
+    vf.set_defaults(func=cmd_verify)
     return p
 
 

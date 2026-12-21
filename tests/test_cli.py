@@ -52,3 +52,17 @@ def test_no_commitment(capsys):
 def test_bad_network_is_rejected():
     with pytest.raises(ValueError):
         cli.main(["chain", "commitments", "--netuid", "1", "--network", "mainnet"])
+
+
+def test_verify_command(monkeypatch, capsys):
+    from .fakes import FakeHub
+
+    monkeypatch.setattr(cli, "HFSource", lambda: FakeHub({}))
+    hk = entry(65, "missing_uid89")["hotkey"]
+    assert cli.main(["verify", "--netuid", "65", "--hotkey", hk]) == 2
+    out = capsys.readouterr().out
+    assert "ARTIFACT_MISSING" in out and "jacob361/ttt" in out
+
+    hk = entry(44, "hf_branch_main")["hotkey"]
+    assert cli.main(["verify", "--netuid", "44", "--hotkey", hk, "--json"]) == 2
+    assert json.loads(capsys.readouterr().out)["verdict"]["provenance"] == "UNPINNED"

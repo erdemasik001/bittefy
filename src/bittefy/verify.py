@@ -1,0 +1,130 @@
+"""The verification pipeline: chain commitment -> artifact -> verdict.
+
+Callers name a (netuid, hotkey). They never supply a hash: the declared hash
+is read from the chain, and the artifact location comes from the same
+commitment.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Optional
+
+from bittefy import __version__
+from bittefy.artifact.digest import FILE_SETS, hash_remote_files, make_digest, select_files
+from bittefy.artifact.fetch import ArtifactMissing, ArtifactSource
+from bittefy.chain import ChainClient, read_hotkey
+from bittefy.models import (
+    ArtifactDigest,
+    Commitment,
+    CommitmentStatus,
+    FetchMode,
+    HashScheme,
+    Provenance,
+    Verdict,
+    Verification,
+)
+from bittefy.rebuild.compare import UnsupportedScheme, compare
+
+TAOVERSE_SCHEMES = (HashScheme.TAOVERSE_SECURE, HashScheme.TAOVERSE_DIR)
+
+
+def _result(netuid: int, hotkey: str, verdict: Verdict, *, commitment: Optional[Commitment] = None,
+            artifact: Optional[ArtifactDigest] = None) -> Verification:
+    return Verification(
+        id=uuid.uuid4().hex,
+        netuid=netuid,
+        hotkey=hotkey,
+        commitment=commitment,
+        artifact=artifact,
+        rebuild=None,
+        analysis=None,
+        verdict=verdict,
+        verified_at=datetime.now(timezone.utc),
+        bittefy_version=__version__,
+    )
+
+
+def _candidate_file_sets(c: Commitment) -> list[str]:
+    """taoverse's file set depends on what transformers downloads, so it is measured, not
+    certain: try the measured rule first, then the whole repo. Every other scheme uses
+    the whole repo, or the one file the commitment names."""
+    dh = c.declared_hash
+    if dh is not None and dh.scheme in TAOVERSE_SCHEMES and c.source_ref.path is None:
+        return ["taoverse", "all"]
+    return ["all"]
+
+
+def verify_commitment(c: Commitment, source: ArtifactSource, *, mode: FetchMode = "metadata",
+                      workdir: Optional[Path] = None) -> Verification:
+    def done(prov: Provenance, reason: str, *, declared: Optional[str] = None, computed: Optional[str] = None,
+             artifact: Optional[ArtifactDigest] = None) -> Verification:
+        return _result(c.netuid, c.hotkey, Verdict(prov, reason, declared, computed),
+                       commitment=c, artifact=artifact)
+
+    if c.status in (CommitmentStatus.SEALED, CommitmentStatus.FAILED):
+        return done(Provenance.UNPARSEABLE, f"timelock payload is {c.status.value}; nothing readable to verify")
+    if c.parsed is None:
+        return done(Provenance.UNPARSEABLE, f"payload is not in the {c.parser} format")
+    ref, declared = c.source_ref, c.declared_hash
+    if ref is None:
+        return done(Provenance.NOT_AN_ARTIFACT, f"well-formed {c.parsed.role or 'record'} commitment with no artifact")
+    if not ref.pinned:
+        return done(Provenance.UNPINNED,
+                    f"{ref.kind}:{ref.repo}@{ref.revision} can change after the commitment; not fetched",
+                    declared=declared.value if declared else None)
+    if ref.kind != "hf":
+        return done(Provenance.UNSUPPORTED_SOURCE, f"{ref.kind} artifacts are not fetched yet",
+                    declared=declared.value if declared else None)
+
+    try:
+        files = source.list_files(ref)
+        candidates = _candidate_file_sets(c)
+        selections = {name: select_files(files, ref, name) for name in candidates}
+        needed = {f.path: f for sel in selections.values() for f in sel}
+        hashed = hash_remote_files(source, ref, list(needed.values()), mode=mode, workdir=workdir)
+    except ArtifactMissing as exc:
+        return done(Provenance.ARTIFACT_MISSING, str(exc), declared=declared.value if declared else None)
+
+    digests = {
+        name: make_digest({f.path: hashed[f.path] for f in sel}, mode=mode, file_set=name)
+        for name, sel in selections.items()
+    }
+
+    if declared is None:
+        return done(Provenance.NO_DECLARED_HASH,
+                    f"reachable at pinned revision {ref.revision[:12]}; the commitment declares no hash, "
+                    "so integrity rests on the git commit sha alone",
+                    artifact=digests[candidates[0]])
+
+    computed_first = None
+    for name in candidates:
+        try:
+            ok, computed = compare(declared, digests[name], c.hotkey)
+        except UnsupportedScheme as exc:
+            return done(Provenance.UNSUPPORTED_SOURCE, str(exc), declared=declared.value, artifact=digests[name])
+        computed_first = computed_first or computed
+        if ok:
+            return done(Provenance.ARTIFACT_MATCHES_COMMITMENT,
+                        f"{declared.scheme.value} matches ({name} file set, {mode} mode); "
+                        "no source is declared, so there is nothing to rebuild",
+                        declared=declared.value, computed=computed, artifact=digests[name])
+    return done(Provenance.MISMATCH,
+                f"{declared.scheme.value} on chain differs from the artifact at {ref.revision[:12]} "
+                f"({', '.join(candidates)} file set(s), {mode} mode)",
+                declared=declared.value, computed=computed_first, artifact=digests[candidates[0]])
+
+
+def verify(client: ChainClient, netuid: int, hotkey: str, source: ArtifactSource, *,
+           mode: FetchMode = "metadata", block: Optional[int] = None, parser: Optional[str] = None,
+           workdir: Optional[Path] = None) -> Verification:
+    """Verify one hotkey's current commitment on ``netuid``."""
+    c = read_hotkey(client, netuid, hotkey, block=block, parser=parser)
+    if c is None:
+        return _result(netuid, hotkey, Verdict(Provenance.NO_COMMITMENT, "hotkey has no commitment on this subnet"))
+    return verify_commitment(c, source, mode=mode, workdir=workdir)
+
+
+__all__ = ["verify", "verify_commitment", "FILE_SETS"]

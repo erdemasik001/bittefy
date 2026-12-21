@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import Enum
 from typing import Any, Literal, Mapping, Optional
 
@@ -106,3 +107,75 @@ class Commitment:
     @property
     def declared_hash(self) -> Optional[DeclaredHash]:
         return self.parsed.declared_hash if self.parsed else None
+
+
+# --- Artifacts and verification (Phase 2) ---------------------------------------
+
+FetchMode = Literal["metadata", "download"]
+
+
+@dataclass(frozen=True)
+class ArtifactDigest:
+    """Bittefy's canonical, scheme-independent fingerprint of an artifact.
+
+    ``value`` = sha256 over ``f"{path}\\0{sha256_hex}\\n"`` for every file, sorted by path.
+    ``mode`` says where the per-file hashes came from: ``download`` (re-hashed
+    locally from the bytes) or ``metadata`` (the hub's LFS sha256, with
+    non-LFS files still downloaded and hashed locally).
+    """
+
+    algo: str
+    value: str
+    file_count: int
+    total_bytes: int
+    manifest: tuple[tuple[str, str], ...]  # (path, sha256 hex), sorted by path
+    mode: FetchMode
+    file_set: str  # which file-selection rule produced this manifest
+
+
+@dataclass(frozen=True)
+class RebuildResult:
+    attempted: bool
+    recipe: Optional[str]
+    image_digest: Optional[str]  # sha256:... never a tag
+    output_hash: Optional[str]
+    duration_s: float
+    log_excerpt: str
+
+
+class Provenance(str, Enum):
+    """Axis 1 of the verdict (spec §4, extended per docs/FINDINGS.md §8)."""
+
+    VERIFIED = "VERIFIED"  # declared == artifact == rebuild (Phase 4)
+    ARTIFACT_MATCHES_COMMITMENT = "ARTIFACT_MATCHES_COMMITMENT"
+    MISMATCH = "MISMATCH"  # declared != artifact
+    REBUILD_MISMATCH = "REBUILD_MISMATCH"  # Phase 4
+    ARTIFACT_MISSING = "ARTIFACT_MISSING"  # repo, revision or file unreachable
+    NO_COMMITMENT = "NO_COMMITMENT"
+    UNPARSEABLE = "UNPARSEABLE"  # unknown format, or sealed/failed timelock payload
+    UNPINNED = "UNPINNED"  # references a mutable location; integrity unverifiable by construction
+    NO_DECLARED_HASH = "NO_DECLARED_HASH"  # pinned and reachable, but nothing on chain to compare against
+    NOT_AN_ARTIFACT = "NOT_AN_ARTIFACT"  # well-formed record that commits no artifact (e.g. validator)
+    UNSUPPORTED_SOURCE = "UNSUPPORTED_SOURCE"  # e.g. OCI images: not fetched yet
+
+
+@dataclass(frozen=True)
+class Verdict:
+    provenance: Provenance
+    reason: str
+    declared: Optional[str] = None  # value from the chain, in its own scheme
+    computed: Optional[str] = None  # value Bittefy computed, in the same scheme
+
+
+@dataclass(frozen=True)
+class Verification:
+    id: str
+    netuid: int
+    hotkey: str
+    commitment: Optional[Commitment]
+    artifact: Optional[ArtifactDigest]
+    rebuild: Optional[RebuildResult]
+    analysis: Optional[Any]  # AnalysisReport, Phase 3
+    verdict: Verdict
+    verified_at: datetime
+    bittefy_version: str
