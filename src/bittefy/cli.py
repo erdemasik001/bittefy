@@ -142,6 +142,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
               "retry, use --workdir to resume partial downloads, or pass --no-xet "
               "to download over plain HTTP", file=sys.stderr)
         return 3
+    if args.db:
+        _store(args.db).save(v)
     if args.json:
         json.dump(verification_to_dict(v), sys.stdout, indent=1)
         print()
@@ -204,6 +206,86 @@ def cmd_rebuild_local(args: argparse.Namespace) -> int:
     return 0
 
 
+def _store(db: Optional[str]):
+    import os
+
+    from bittefy.registry import Store
+
+    db = db or os.environ.get("BITTEFY_DB") or "bittefy.db"
+    return Store(db if "://" in db else f"sqlite:///{db}")
+
+
+def cmd_scan(args: argparse.Namespace) -> int:
+    """Verify every (live) commitment on a subnet and store the results. NETWORK: chain + HF Hub."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from bittefy.verify import verify_commitment
+
+    if args.no_xet:
+        disable_xet()
+    store = _store(args.db)
+    with ChainClient(args.network) as client:
+        rows = read_subnet(client, args.netuid, block=args.block, parser=args.parser)
+    if not args.all:
+        rows = [c for c in rows if c.uid is not None]
+    if args.limit:
+        rows = rows[: args.limit]
+    source = HFSource(attempts=2)
+    runner = DockerRunner() if args.rebuild else None
+    print(f"SN{args.netuid}: verifying {len(rows)} commitments ({args.mode} mode, {args.workers} workers)")
+
+    def one(c: Commitment):
+        try:
+            return c, verify_commitment(c, source, mode=args.mode, runner=runner), None
+        except FetchFailed as exc:
+            return c, None, exc
+
+    verdicts: Counter = Counter()
+    failed = 0
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for i, (c, v, err) in enumerate(pool.map(one, rows), 1):
+            if v is None:
+                failed += 1
+                print(f"  uid {c.uid}: transport failure, not stored: {err}", file=sys.stderr)
+                continue
+            store.save(v)
+            verdicts[v.verdict.provenance.value] += 1
+            if i % 25 == 0:
+                print(f"  {i}/{len(rows)}")
+    for k, n in verdicts.most_common():
+        print(f"  {k:<28} {n}")
+    if failed:
+        print(f"  {'(transport failures)':<28} {failed}")
+    return 0 if not failed else 3
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from bittefy.api import create_app, default_verifier
+
+    if args.no_xet:
+        disable_xet()
+    app = create_app(_store(args.db), verifier=default_verifier(args.network, args.mode, args.rebuild))
+    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    return 0
+
+
+def cmd_demo_seed(args: argparse.Namespace) -> int:
+    from bittefy import demo
+
+    runner = None
+    if not args.no_rebuild:
+        import subprocess
+
+        from bittefy.rebuild.recipes import PYTHON_WHEEL
+
+        probe = subprocess.run(["docker", "image", "inspect", PYTHON_WHEEL.image], capture_output=True)
+        runner = DockerRunner() if probe.returncode == 0 else None
+    demo.seed(_store(args.db), Path(args.fixtures) if args.fixtures else None, runner=runner)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="bittefy", description="Verify artifacts committed on Bittensor subnets.")
     p.add_argument("--version", action="version", version=f"bittefy {__version__}")
@@ -236,8 +318,41 @@ def build_parser() -> argparse.ArgumentParser:
     vf.add_argument("--rebuild", action="store_true",
                     help="if the artifact declares a build (bittefy.build.json), rebuild it in a "
                          "network-isolated container and compare")
+    vf.add_argument("--db", help="also store the result in this registry (path or SQLAlchemy URL)")
     vf.add_argument("--json", action="store_true")
     vf.set_defaults(func=cmd_verify)
+
+    sc = sub.add_parser("scan", help="verify every live commitment on a subnet into the registry")
+    sc.add_argument("--netuid", type=int, required=True)
+    sc.add_argument("--network", default="finney")
+    sc.add_argument("--block", type=int)
+    sc.add_argument("--parser", choices=sorted(PARSERS))
+    sc.add_argument("--mode", choices=["metadata", "download"], default="metadata")
+    sc.add_argument("--all", action="store_true", help="include deregistered hotkeys")
+    sc.add_argument("--limit", type=int, default=0)
+    sc.add_argument("--workers", type=int, default=8)
+    sc.add_argument("--rebuild", action="store_true")
+    sc.add_argument("--no-xet", action="store_true")
+    sc.add_argument("--db")
+    sc.set_defaults(func=cmd_scan)
+
+    sv = sub.add_parser("serve", help="run the REST API and explorer")
+    sv.add_argument("--db")
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.add_argument("--port", type=int, default=8000)
+    sv.add_argument("--network", default="finney")
+    sv.add_argument("--mode", choices=["metadata", "download"], default="metadata")
+    sv.add_argument("--rebuild", action="store_true", help="POST /verify also rebuilds declared builds")
+    sv.add_argument("--no-xet", action="store_true")
+    sv.set_defaults(func=cmd_serve)
+
+    dm = sub.add_parser("demo", help="demo cases built from the test fixtures (stored as origin=demo)")
+    dms = dm.add_subparsers(dest="demo_cmd", required=True)
+    ds = dms.add_parser("seed", help="store the demo cases in the registry")
+    ds.add_argument("--db")
+    ds.add_argument("--fixtures", help="path to tests/fixtures (default: the repo's)")
+    ds.add_argument("--no-rebuild", action="store_true", help="skip the docker rebuild cases")
+    ds.set_defaults(func=cmd_demo_seed)
 
     rb = sub.add_parser("rebuild", help="reproducible builds: pull the pinned images, or build a local tree")
     rbs = rb.add_subparsers(dest="rebuild_cmd", required=True)

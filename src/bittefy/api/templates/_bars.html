@@ -1,0 +1,11 @@
+{% macro bars(dist, total, link=None) %}
+<div class="bars">
+{% for k, n in dist.items() %}
+  <div class="bar">
+    <span>{% if link %}<a href="{{ link }}{{ k }}"><span class="badge {{ k|tone }}">{{ k }}</span></a>{% else %}<span class="badge {{ k|tone }}">{{ k }}</span>{% endif %}</span>
+    <span class="track"><span class="fill {{ k|tone }}" style="display:block;width:{{ (100 * n / total) if total else 0 }}%"></span></span>
+    <span class="num">{{ n }}</span>
+  </div>
+{% endfor %}
+</div>
+{% endmacro %}

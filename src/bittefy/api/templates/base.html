@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Bittefy{% endblock %} · Bittefy</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e3e2de;
+  --good: #1f7a4d; --good-bg: #e6f4ec; --bad: #b42318; --bad-bg: #fdecea; --warn: #9a5b00; --warn-bg: #fdf3e1;
+  --mut-bg: #efefec; --accent: #2b4acb;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141413; --panel: #1d1d1b; --ink: #ecebe6; --muted: #a09f99; --line: #33332f;
+          --good: #5cc48e; --good-bg: #173326; --bad: #f2867a; --bad-bg: #3a1a17; --warn: #e5b15c; --warn-bg: #362a14;
+          --mut-bg: #2a2a27; --accent: #8ea2ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+header { border-bottom: 1px solid var(--line); background: var(--panel); }
+header .wrap { display: flex; align-items: baseline; gap: 18px; padding-top: 14px; padding-bottom: 14px; }
+header .brand { font-weight: 700; font-size: 18px; color: var(--ink); letter-spacing: -0.01em; }
+header .tag { color: var(--muted); font-size: 13px; }
+header nav { margin-left: auto; display: flex; gap: 16px; font-size: 14px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+main { padding: 28px 0 60px; }
+h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; } h2 { font-size: 16px; margin: 0 0 12px; }
+.sub { color: var(--muted); margin: 0 0 24px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid2 > *, .grid3 > * { min-width: 0; } .panel p, .panel dd { overflow-wrap: anywhere; }
+@media (max-width: 800px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+.axis-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; font-family: var(--mono); white-space: nowrap; }
+.badge.good { background: var(--good-bg); color: var(--good); } .badge.bad { background: var(--bad-bg); color: var(--bad); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); } .badge.muted { background: var(--mut-bg); color: var(--muted); }
+.axis2 .badge { background: transparent; border: 1.5px solid currentColor; }
+.axis2 .badge.good { color: var(--good); } .axis2 .badge.bad { color: var(--bad); } .axis2 .badge.muted { color: var(--muted); }
+.big { font-size: 20px; padding: 5px 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.mono { font-family: var(--mono); font-size: 13px; } .muted { color: var(--muted); } .num { text-align: right; font-variant-numeric: tabular-nums; }
+.bars { display: flex; flex-direction: column; gap: 7px; }
+.bar { display: grid; grid-template-columns: 230px 1fr 44px; align-items: center; gap: 10px; font-size: 13px; }
+.bar .track { height: 10px; background: var(--mut-bg); border-radius: 5px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 5px; }
+.fill.good { background: var(--good); } .fill.bad { background: var(--bad); } .fill.warn { background: var(--warn); } .fill.muted { background: var(--muted); }
+.callout { border-left: 3px solid var(--bad); padding: 10px 14px; background: var(--bad-bg); border-radius: 6px; margin-bottom: 18px; }
+.hash { font-family: var(--mono); font-size: 12px; word-break: break-all; }
+.hashcard { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.hashcard .k { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.hashcard.eq { border-color: var(--good); } .hashcard.ne { border-color: var(--bad); }
+pre { background: var(--mut-bg); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12px; max-height: 320px; }
+dl { display: grid; grid-template-columns: 160px 1fr; gap: 6px 14px; margin: 0; font-size: 14px; } dt { color: var(--muted); } dd { margin: 0; word-break: break-all; }
+.filters a { margin-right: 10px; font-size: 13px; }
+footer { color: var(--muted); font-size: 12px; padding: 24px 0; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/">Bittefy</a>
+  <span class="tag">verifies what miners commit on chain · read-only</span>
+  <nav><a href="/">Subnets</a><a href="/docs">API</a><a href="/metrics">Metrics</a></nav>
+</div></header>
+<main><div class="wrap">{% block content %}{% endblock %}</div></main>
+<footer><div class="wrap">Bittefy {{ version }} · the hash Bittefy compares is always read from the chain, never taken from a caller.</div></footer>
+</body>
+</html>
