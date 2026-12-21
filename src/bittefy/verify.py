@@ -13,8 +13,10 @@ from pathlib import Path
 from typing import Optional
 
 from bittefy import __version__
+from bittefy.analysis import AnalysisReport, analyze_sources
+from bittefy.analysis.report import MAX_FILE_BYTES, wanted
 from bittefy.artifact.digest import FILE_SETS, hash_remote_files, make_digest, select_files
-from bittefy.artifact.fetch import ArtifactMissing, ArtifactSource
+from bittefy.artifact.fetch import ArtifactMissing, ArtifactSource, RemoteFile
 from bittefy.chain import ChainClient, read_hotkey
 from bittefy.models import (
     ArtifactDigest,
@@ -32,7 +34,7 @@ TAOVERSE_SCHEMES = (HashScheme.TAOVERSE_SECURE, HashScheme.TAOVERSE_DIR)
 
 
 def _result(netuid: int, hotkey: str, verdict: Verdict, *, commitment: Optional[Commitment] = None,
-            artifact: Optional[ArtifactDigest] = None) -> Verification:
+            artifact: Optional[ArtifactDigest] = None, analysis: Optional[AnalysisReport] = None) -> Verification:
     return Verification(
         id=uuid.uuid4().hex,
         netuid=netuid,
@@ -40,7 +42,7 @@ def _result(netuid: int, hotkey: str, verdict: Verdict, *, commitment: Optional[
         commitment=commitment,
         artifact=artifact,
         rebuild=None,
-        analysis=None,
+        analysis=analysis,
         verdict=verdict,
         verified_at=datetime.now(timezone.utc),
         bittefy_version=__version__,
@@ -57,12 +59,32 @@ def _candidate_file_sets(c: Commitment) -> list[str]:
     return ["all"]
 
 
+def analyze_remote(source: ArtifactSource, ref, files: list[RemoteFile], *,
+                   workdir: Optional[Path] = None) -> AnalysisReport:
+    """Static analysis of the repo's code and README at the pinned revision. Parsed, never run."""
+    import shutil
+    import tempfile
+
+    targets = [f for f in files if wanted(f.path) and (f.size or 0) <= MAX_FILE_BYTES]
+    sources: dict[str, str] = {}
+    tmp = workdir or Path(tempfile.mkdtemp(prefix="bittefy-src-"))
+    try:
+        for f in targets:
+            sources[f.path] = source.fetch_file(ref, f.path, tmp).read_text("utf-8", errors="replace")
+    finally:
+        if workdir is None:
+            shutil.rmtree(tmp, ignore_errors=True)
+    return analyze_sources(sources, [f.path for f in files])
+
+
 def verify_commitment(c: Commitment, source: ArtifactSource, *, mode: FetchMode = "metadata",
-                      workdir: Optional[Path] = None) -> Verification:
+                      workdir: Optional[Path] = None, analyze: bool = True) -> Verification:
+    analysis: Optional[AnalysisReport] = None
+
     def done(prov: Provenance, reason: str, *, declared: Optional[str] = None, computed: Optional[str] = None,
              artifact: Optional[ArtifactDigest] = None) -> Verification:
         return _result(c.netuid, c.hotkey, Verdict(prov, reason, declared, computed),
-                       commitment=c, artifact=artifact)
+                       commitment=c, artifact=artifact, analysis=analysis)
 
     if c.status in (CommitmentStatus.SEALED, CommitmentStatus.FAILED):
         return done(Provenance.UNPARSEABLE, f"timelock payload is {c.status.value}; nothing readable to verify")
@@ -85,6 +107,8 @@ def verify_commitment(c: Commitment, source: ArtifactSource, *, mode: FetchMode 
         selections = {name: select_files(files, ref, name) for name in candidates}
         needed = {f.path: f for sel in selections.values() for f in sel}
         hashed = hash_remote_files(source, ref, list(needed.values()), mode=mode, workdir=workdir)
+        if analyze:
+            analysis = analyze_remote(source, ref, files, workdir=workdir)
     except ArtifactMissing as exc:
         return done(Provenance.ARTIFACT_MISSING, str(exc), declared=declared.value if declared else None)
 
@@ -119,12 +143,12 @@ def verify_commitment(c: Commitment, source: ArtifactSource, *, mode: FetchMode 
 
 def verify(client: ChainClient, netuid: int, hotkey: str, source: ArtifactSource, *,
            mode: FetchMode = "metadata", block: Optional[int] = None, parser: Optional[str] = None,
-           workdir: Optional[Path] = None) -> Verification:
+           workdir: Optional[Path] = None, analyze: bool = True) -> Verification:
     """Verify one hotkey's current commitment on ``netuid``."""
     c = read_hotkey(client, netuid, hotkey, block=block, parser=parser)
     if c is None:
         return _result(netuid, hotkey, Verdict(Provenance.NO_COMMITMENT, "hotkey has no commitment on this subnet"))
-    return verify_commitment(c, source, mode=mode, workdir=workdir)
+    return verify_commitment(c, source, mode=mode, workdir=workdir, analyze=analyze)
 
 
 __all__ = ["verify", "verify_commitment", "FILE_SETS"]

@@ -15,7 +15,8 @@ from bittefy.chain.parsers import PARSERS
 from bittefy.artifact.fetch import FetchFailed, HFSource
 from bittefy.verify import verify
 from bittefy.models import Commitment, Verification
-from bittefy.serialize import commitment_to_dict, verification_to_dict
+from bittefy.analysis import AnalysisReport, analyze_path
+from bittefy.serialize import analysis_to_dict, commitment_to_dict, verification_to_dict
 
 
 def _short(value: Optional[str], n: int) -> str:
@@ -73,9 +74,19 @@ def cmd_chain_commitments(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_findings(r: AnalysisReport, indent: str = "") -> None:
+    for f in r.findings:
+        loc = f"{f.file}:{f.line}" if f.line else f.file
+        print(f"{indent}{f.severity.value.upper():<6} {f.rule_id:<20} {loc}")
+        print(f"{indent}       {f.evidence}")
+    for e in r.parse_errors:
+        print(f"{indent}parse error: {e}")
+
+
 def _print_verification(v: Verification) -> None:
     c, a, vd = v.commitment, v.artifact, v.verdict
-    print(f"verdict     {vd.provenance.value}")
+    print(f"provenance  {vd.provenance.value}")
+    print(f"behaviour   {v.analysis.status if v.analysis else 'not analysed'}")
     print(f"reason      {vd.reason}")
     print(f"subnet      {v.netuid}   hotkey {v.hotkey}")
     if c is not None:
@@ -93,6 +104,9 @@ def _print_verification(v: Verification) -> None:
               f"{a.mode} mode, file set={a.file_set}")
         for path, sha in a.manifest:
             print(f"            {sha}  {path}")
+    if v.analysis is not None and (v.analysis.findings or v.analysis.parse_errors):
+        print("findings")
+        _print_findings(v.analysis, indent="  ")
 
 
 # Exit codes: 0 match, 1 mismatch, 2 could not verify (missing, unpinned, ...), 3 transport error.
@@ -105,7 +119,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     try:
         with ChainClient(args.network) as client:
             v = verify(client, args.netuid, args.hotkey, source, mode=args.mode, block=args.block,
-                       parser=args.parser, workdir=workdir)
+                       parser=args.parser, workdir=workdir, analyze=not args.no_analyze)
     except FetchFailed as exc:
         print(f"error: could not fetch the artifact: {exc}", file=sys.stderr)
         print("no verdict was produced; this is a transport failure, not evidence about the artifact.\n"
@@ -118,6 +132,21 @@ def cmd_verify(args: argparse.Namespace) -> int:
     else:
         _print_verification(v)
     return EXIT.get(v.verdict.provenance.value, 2)
+
+
+def cmd_analyze(args: argparse.Namespace) -> int:
+    path = Path(args.path)
+    if not path.exists():
+        print(f"error: {path} does not exist", file=sys.stderr)
+        return 2
+    r = analyze_path(path)
+    if args.json:
+        json.dump(analysis_to_dict(r), sys.stdout, indent=1)
+        print()
+    else:
+        print(f"behaviour   {r.status}   ({r.files_scanned} Python files scanned; code is parsed, never run)")
+        _print_findings(r)
+    return 1 if r.flagged else 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -146,8 +175,14 @@ def build_parser() -> argparse.ArgumentParser:
     vf.add_argument("--mode", choices=["metadata", "download"], default="metadata",
                     help="metadata: trust the hub's LFS sha256 (fast); download: re-hash every byte")
     vf.add_argument("--workdir", help="keep downloads here instead of a temporary directory")
+    vf.add_argument("--no-analyze", action="store_true", help="skip static analysis of the repo's code")
     vf.add_argument("--json", action="store_true")
     vf.set_defaults(func=cmd_verify)
+
+    an = sub.add_parser("analyze", help="static analysis of a local directory or file (never executes it)")
+    an.add_argument("path")
+    an.add_argument("--json", action="store_true")
+    an.set_defaults(func=cmd_analyze)
     return p
 
 

@@ -80,3 +80,15 @@ def test_verify_transport_error_is_not_a_verdict(monkeypatch, capsys):
     assert cli.main(["verify", "--netuid", "65", "--hotkey", hk]) == 3
     err = capsys.readouterr().err
     assert "no verdict was produced" in err
+
+
+def test_analyze_command(capsys):
+    from pathlib import Path
+
+    fix = Path(__file__).parent / "fixtures" / "analysis"
+    assert cli.main(["analyze", str(fix / "sn44_pattern")]) == 1
+    out = capsys.readouterr().out
+    assert "FLAGGED(" in out and "PLACEHOLDER_MODEL" in out
+    assert cli.main(["analyze", str(fix / "clean_miner"), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["status"] == "CLEAN"
+    assert cli.main(["analyze", "/no/such/path"]) == 2

@@ -185,3 +185,30 @@ def test_verify_reads_hash_from_chain(client):
 def test_verify_no_commitment(client):
     v = verify(client, 65, "5NoSuchHotkey", FakeHub({}))
     assert v.verdict.provenance is Provenance.NO_COMMITMENT and v.commitment is None
+
+
+# --- behaviour axis ---------------------------------------------------------
+
+def test_matching_artifact_can_still_be_flagged():
+    """The SN44 lesson: an artifact can match its commitment exactly and still be malicious."""
+    from pathlib import Path
+
+    fixture = Path(__file__).parent / "fixtures" / "analysis" / "sn44_pattern"
+    files = {p.name: p.read_bytes() for p in fixture.iterdir()}
+    files["S1-Q8_0.gguf"] = ORIGINAL
+    h = FakeHub({("Lollab/tpn-genesis-s1", REV): files}, lfs=frozenset({"S1-Q8_0.gguf", "model.onnx"}))
+    v = verify_commitment(sn65(ORIGINAL), h)
+    assert v.verdict.provenance is Provenance.ARTIFACT_MATCHES_COMMITMENT  # axis 1: provenance holds
+    assert v.analysis.flagged  # axis 2: behaviour does not
+    assert {"PLACEHOLDER_MODEL", "README_CODE_DRIFT", "WEIGHT_MANIPULATION"} <= set(v.analysis.by_rule())
+    assert "model.onnx" not in h.downloaded  # analysis fetches code and README only
+
+
+def test_analysis_can_be_skipped_and_reports_no_code():
+    v = verify_commitment(sn65(ORIGINAL), hub(ORIGINAL))
+    assert v.analysis.status == "NO_CODE"
+    assert verify_commitment(sn65(ORIGINAL), hub(ORIGINAL), analyze=False).analysis is None
+
+
+def test_unfetched_verdicts_have_no_analysis():
+    assert verify_commitment(sn65(ORIGINAL, revision="main"), hub(ORIGINAL)).analysis is None

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
+from bittefy.analysis import AnalysisReport
 from bittefy.models import ArtifactDigest, Commitment, Verification
 
 
@@ -38,6 +39,20 @@ def artifact_to_dict(a: Optional[ArtifactDigest]) -> Optional[dict[str, Any]]:
     }
 
 
+def analysis_to_dict(r: Optional[AnalysisReport]) -> Optional[dict[str, Any]]:
+    if r is None:
+        return None
+    return {
+        "status": r.status,
+        "files_scanned": r.files_scanned,
+        "parse_errors": list(r.parse_errors),
+        "findings": [
+            {"rule_id": f.rule_id, "severity": f.severity.value, "file": f.file, "line": f.line, "evidence": f.evidence}
+            for f in r.findings
+        ],
+    }
+
+
 def verification_to_dict(v: Verification) -> dict[str, Any]:
     return {
         "id": v.id,
@@ -52,7 +67,8 @@ def verification_to_dict(v: Verification) -> dict[str, Any]:
         "commitment": commitment_to_dict(v.commitment) if v.commitment else None,
         "artifact": artifact_to_dict(v.artifact),
         "rebuild": None,
-        "analysis": None,
+        "behaviour": v.analysis.status if v.analysis else None,
+        "analysis": analysis_to_dict(v.analysis),
         "verified_at": v.verified_at.isoformat(),
         "bittefy_version": v.bittefy_version,
     }
