@@ -72,14 +72,14 @@ section { padding: 56px 0; } section > .wrap > .h2 { margin-bottom: 14px; } sect
 .center .lead { margin: 18px auto 0; }
 .demos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; }
 .demo { grid-column: span 2; color: var(--ink); display: flex; flex-direction: column; gap: 14px; transition: border-color .15s, transform .15s; }
-.demo:nth-last-child(2):nth-child(3n+1), .demo:nth-last-child(2):nth-child(3n+1) ~ .demo { grid-column: span 3; }
+@media (min-width: 961px) { .demo:nth-last-child(2):nth-child(3n+1), .demo:nth-last-child(2):nth-child(3n+1) ~ .demo { grid-column: span 3; } }
 .demo:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
 #demo { padding-bottom: 72px; } .card.demo h3 { margin-bottom: 0; }
 .demo h3::first-letter { text-transform: uppercase; }
 .pair { display: flex; flex-wrap: wrap; gap: 8px; } .demo .pair { margin-top: auto; }
 
 /* verdicts: axis 1 is filled, axis 2 is outlined, so the two are never confused */
-.badge { display: inline-block; padding: 4px 11px; border-radius: 8px; font: 600 12px/18px var(--sans); letter-spacing: .015em; max-width: 100%; overflow-wrap: anywhere; }
+.badge { display: inline-block; padding: 4px 11px; border-radius: 8px; font: 600 12px/18px var(--sans); letter-spacing: .015em; white-space: nowrap; }
 .badge.good { background: var(--good-bg); color: var(--good); } .badge.bad { background: var(--bad-bg); color: var(--bad); }
 .badge.warn { background: var(--warn-bg); color: var(--warn); } .badge.muted { background: var(--mut-bg); color: var(--muted); }
 .axis2 .badge, .badge.axis2 { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
@@ -126,7 +126,7 @@ footer { background: linear-gradient(var(--bg), rgb(245 248 255 / 0) 140px), url
   .hero { padding-top: 40px; } .hero .wrap { grid-template-columns: minmax(0, 1fr); }
   .hero::before { margin-left: -640px; top: 330px; }
   .grid2, .grid3, .cols { grid-template-columns: minmax(0, 1fr); } .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .demos { grid-template-columns: minmax(0, 1fr); } .demos .demo.demo { grid-column: auto; }
+  .demos { grid-template-columns: minmax(0, 1fr); } .demos .demo { grid-column: auto; }
   .pagehead::after { opacity: .45; right: -90px; }
 }
 @media (max-width: 720px) {
