@@ -32,8 +32,10 @@ The OpenAPI docs are served at `/docs`.
 
 Server-rendered with Jinja2. Autoescaping is on, because every string on the page may come from a miner. There are three pages:
 
-1. `/`: subnets, each with its two verdict distributions side by side, plus the demo cases.
+1. `/`: the two questions with a demo case that answers them differently, totals, subnets with their two verdict distributions side by side, then the demo cases.
 2. `/subnets/{netuid}`: distributions, findings by rule, a callout counting artifacts that **match the chain and are flagged**, and a table of each hotkey's latest verification, filterable by verdict.
 3. `/v/{id}`: provenance and behaviour as separate panels; the three hashes side by side (chain, artifact, rebuild); the commitment; the artifact manifest; findings; and the rebuild log tail.
+
+Stylesheet, fonts and artwork are served from `/static`, so the pages load nothing from other hosts. The look follows a free Figma Community template ([CREDITS](../../src/bittefy/api/static/CREDITS.md)).
 
 The two axes look different on purpose: provenance badges are filled, behaviour badges are outlined.

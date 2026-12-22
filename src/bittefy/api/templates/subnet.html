@@ -2,37 +2,41 @@
 {% from "_bars.html" import bars %}
 {% block title %}SN{{ netuid }}{% endblock %}
 {% block content %}
-<p class="muted"><a href="/">Subnets</a> / SN{{ netuid }}</p>
-<h1>SN{{ netuid }}</h1>
-<p class="sub">{{ s.hotkeys }} hotkeys, latest verification each · last run {{ s.last_verified_at[:19] if s.last_verified_at else '–' }} UTC</p>
+<div class="pagehead"><div class="wrap">
+  <p class="crumbs"><a href="/#subnets">Subnets</a> / SN{{ netuid }}</p>
+  <h1>SN{{ netuid }}</h1>
+  <p class="lead">{{ s.hotkeys }} {{ 'hotkey'|plural(s.hotkeys) }}, latest verification each. Last checked {{ s.last_verified_at|when }}.</p>
+</div></div>
+<div class="wrap body stack">
 {% if s.flagged_and_matching %}
-<div class="callout"><b>{{ s.flagged_and_matching }}</b> artifact(s) match their on-chain commitment exactly <i>and</i> are flagged by static analysis. A matching hash proves the artifact is the one committed, not that it is safe.</div>
+<div class="callout"><b>{{ s.flagged_and_matching }}</b> {{ 'artifact'|plural(s.flagged_and_matching) }} match their on-chain commitment exactly <i>and</i> are flagged by static analysis. A matching hash proves the artifact is the one committed, not that it is safe.</div>
 {% endif %}
 <div class="grid2">
-  <div class="panel"><div class="axis-label">Axis 1 · Provenance</div>{{ bars(s.provenance, s.hotkeys, "?verdict=") }}</div>
-  <div class="panel axis2"><div class="axis-label">Axis 2 · Behaviour</div>{{ bars(s.behaviour, s.hotkeys, "?behaviour=") }}
-  {% if s.findings_by_rule %}<div class="axis-label" style="margin-top:16px">Findings by rule</div>
+  <div class="card"><div class="axis">Axis 1 · Provenance</div>{{ bars(s.provenance, s.hotkeys, "?verdict=") }}</div>
+  <div class="card axis2"><div class="axis">Axis 2 · Behaviour</div>{{ bars(s.behaviour, s.hotkeys, "?behaviour=") }}
+  {% if s.findings_by_rule %}<div class="axis" style="margin:24px 0 4px">Findings by rule</div>
   <table>{% for rule, n in s.findings_by_rule.items() %}<tr><td class="mono">{{ rule }}</td><td class="num">{{ n }}</td></tr>{% endfor %}</table>{% endif %}
   </div>
 </div>
-<div class="panel">
-  <div class="filters" style="margin-bottom:10px">
-    {% if verdict or behaviour %}Filtered: <span class="badge {{ (verdict or behaviour)|tone }}">{{ verdict or behaviour }}</span> <a href="/subnets/{{ netuid }}">clear</a>{% endif %}
-    <span class="muted">{{ rows.total }} rows</span>
+<div class="card">
+  <div class="toolbar">
+    <h3>Hotkeys</h3><span class="muted">{{ rows.total }} {{ 'row'|plural(rows.total) }}</span>
+    {% if verdict or behaviour %}<span class="badge {{ 'axis2 ' if behaviour and not verdict }}{{ (verdict or behaviour)|tone }}">{{ verdict or behaviour }}</span> <a href="/subnets/{{ netuid }}">Clear filter</a>{% else %}<span class="muted">Select a verdict above to filter.</span>{% endif %}
   </div>
-  <table>
+  <div class="scroll"><table>
   <tr><th>UID</th><th>Hotkey</th><th>Artifact</th><th>Provenance</th><th>Behaviour</th><th></th></tr>
   {% for r in rows.items %}
   <tr>
-    <td class="num">{{ r.uid if r.uid is not none else '–' }}</td>
-    <td class="mono" style="white-space:nowrap">{{ r.hotkey|short(8) }}</td>
+    <td>{{ r.uid if r.uid is not none else '–' }}</td>
+    <td class="mono nowrap" title="{{ r.hotkey }}">{{ r.hotkey|short(8) }}</td>
     <td class="mono">{{ r.repo or '–' }}{% if r.revision %}<span class="muted">@{{ r.revision[:10] }}</span>{% endif %}</td>
-    <td><span class="badge {{ r.provenance|tone }}" title="{{ provenance_help.get(r.provenance, '') }}">{{ r.provenance }}</span></td>
-    <td class="axis2"><span class="badge {{ r.behaviour|tone }}">{{ r.behaviour or '–' }}</span>{% if r.high_findings %} <span class="muted">{{ r.high_findings }} high</span>{% endif %}</td>
-    <td style="white-space:nowrap"><a href="/v/{{ r.id }}">details →</a></td>
+    <td><span class="badge nowrap {{ r.provenance|tone }}" title="{{ provenance_help.get(r.provenance, '') }}">{{ r.provenance }}</span></td>
+    <td class="axis2 nowrap"><span class="badge {{ r.behaviour|tone }}">{{ r.behaviour or 'NOT_ANALYSED' }}</span>{% if r.high_findings %} <span class="muted">{{ r.high_findings }} high</span>{% endif %}</td>
+    <td class="nowrap"><a href="/v/{{ r.id }}">Details →</a></td>
   </tr>
   {% endfor %}
-  </table>
-  {% if rows.total > rows.offset + rows.limit %}<p><a href="?offset={{ rows.offset + rows.limit }}{% if verdict %}&verdict={{ verdict }}{% endif %}{% if behaviour %}&behaviour={{ behaviour }}{% endif %}">next page →</a></p>{% endif %}
+  </table></div>
+  {% if rows.total > rows.offset + rows.limit %}<p style="margin-top:16px"><a href="?offset={{ rows.offset + rows.limit }}{% if verdict %}&verdict={{ verdict }}{% endif %}{% if behaviour %}&behaviour={{ behaviour }}{% endif %}">Next page →</a></p>{% endif %}
+</div>
 </div>
 {% endblock %}

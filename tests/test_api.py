@@ -178,7 +178,7 @@ def test_health(app):
 def test_explorer_pages_render_both_axes(app, filled, cases):
     home = app.get("/").text
     assert "SN65" in home and "Axis 1 · Provenance" in home and "Axis 2 · Behaviour" in home
-    assert "Demo cases" in home and "demo: swap attack" in home
+    assert "Demo cases" in home and "swap attack" in home
     sub = app.get("/subnets/65").text
     assert "MISMATCH" in sub and "match their on-chain commitment exactly" in sub
     assert app.get("/subnets/65", params={"verdict": "MISMATCH"}).status_code == 200
@@ -186,6 +186,21 @@ def test_explorer_pages_render_both_axes(app, filled, cases):
     for text in ("Declared · read from chain", "Artifact · computed", "Rebuild · from declared source",
                  "PLACEHOLDER_MODEL", "is exactly what the chain commits to, and its code is flagged"):
         assert text in detail
+
+
+def test_explorer_assets_are_served_locally(app, filled):
+    home = app.get("/").text
+    assert not re.findall(r'(?:src|<link[^>]*href)="https?://', home)
+    css = app.get("/static/app.css")
+    assert css.status_code == 200
+    for name in re.findall(r"url\(([^)]+)\)", css.text):
+        assert app.get(f"/static/{name}").status_code == 200, name
+
+
+def test_demo_page_is_not_presented_as_a_mainnet_subnet(app, filled, store):
+    demo_id = store.list(origin="demo").items[0]["id"]
+    page = app.get(f"/v/{demo_id}").text
+    assert "Demo fixture, not a mainnet miner" in page and "/subnets/65" not in page
 
 
 def test_explorer_escapes_miner_controlled_text(app, store, cases):

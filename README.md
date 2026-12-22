@@ -45,7 +45,7 @@ Without docker (Python 3.11 and [uv](https://docs.astral.sh/uv/)):
 
 ```bash
 uv sync
-uv run pytest                          # 271 tests; mock-first, offline (docker tests skip without docker)
+uv run pytest                          # 273 tests; mock-first, offline (docker tests skip without docker)
 uv run bittefy verify --netuid 65 --hotkey 5CdCxmyyYKhAaMsaF8oe7zR1Dd2WMmNq6xUjCoQ3Vb9ZDV1B
 uv run bittefy analyze tests/fixtures/analysis/sn44_pattern
 ```
@@ -91,7 +91,7 @@ src/bittefy/
 ├── rebuild/     build manifest, digest-pinned recipes, network-isolated docker runner
 ├── verify.py    the pipeline: commitment → artifact → provenance + behaviour (+ rebuild)
 ├── registry/    SQLAlchemy store (SQLite by default)
-├── api/         FastAPI routes, Prometheus metrics, Jinja2 explorer
+├── api/         FastAPI routes, Prometheus metrics, Jinja2 explorer (third-party art: [CREDITS](src/bittefy/api/static/CREDITS.md))
 ├── watch.py     polling watcher
 └── cli.py
 ```
@@ -117,4 +117,4 @@ Bittefy is conceptually derived from Sorofy, the author's earlier Soroban contra
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The explorer's artwork and fonts have their own terms: [CREDITS.md](src/bittefy/api/static/CREDITS.md).

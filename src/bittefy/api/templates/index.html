@@ -2,33 +2,69 @@
 {% from "_bars.html" import bars %}
 {% block title %}Subnets{% endblock %}
 {% block content %}
-<h1>Subnets</h1>
-<p class="sub">Each hotkey's latest verification. Two separate verdicts per artifact: <b>provenance</b> (is it what the chain commits to?) and <b>behaviour</b> (what does its code do?).</p>
-{% if not subnets %}<div class="panel muted">No verifications yet. Run <span class="mono">bittefy scan --netuid 65 --db bittefy.db</span>.</div>{% endif %}
-{% for s in subnets %}{% set sm = summaries[s.netuid] %}
-<div class="panel">
-  <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:12px">
-    <h2 style="margin:0"><a href="/subnets/{{ s.netuid }}">SN{{ s.netuid }}</a></h2>
-    <span class="muted">{{ s.hotkeys }} hotkeys · {{ s.verifications }} verifications · last {{ s.last_verified_at[:16] if s.last_verified_at else '–' }}</span>
-    {% if sm.flagged_and_matching %}<span class="badge bad" style="margin-left:auto">{{ sm.flagged_and_matching }} match the chain and are flagged</span>{% endif %}
+<div class="hero"><div class="wrap">
+  <div>
+    <h1><span>Is it what the miner committed?</span> <span>What does its code do?</span></h1>
+    <p class="lead">Bittefy reads a miner's commitment from the chain, checks the artifact behind it, and reads its code without running it. Two questions, two separate verdicts.</p>
+    <div class="actions">{% if demos %}<a class="btn dark" href="#demo">See the demo cases</a>{% endif %}<a class="btn light" href="#subnets">Browse subnets</a></div>
   </div>
-  <div class="grid2">
-    <div><div class="axis-label">Axis 1 · Provenance</div>{{ bars(sm.provenance, sm.hotkeys) }}</div>
-    <div class="axis2"><div class="axis-label">Axis 2 · Behaviour</div>{{ bars(sm.behaviour, sm.hotkeys) }}</div>
+  {% if spotlight %}
+  <a class="spot" href="/v/{{ spotlight.id }}">
+    <span class="muted small">Demo case: {{ spotlight.hotkey|case_name }}</span>
+    <div class="row"><div class="axis">Is it what the chain commits to?</div><span class="badge big {{ spotlight.provenance|tone }}">{{ spotlight.provenance }}</span></div>
+    <div class="row axis2"><div class="axis">What does its code do?</div><span class="badge big {{ spotlight.behaviour|tone }}">{{ spotlight.behaviour }}</span>
+    <p class="muted small">The hash is right and the code is still flagged. A matching hash alone would have passed it.</p></div>
+    <span class="go">Open this case →</span>
+  </a>
+  {% endif %}
+</div></div>
+
+{% if subnets %}
+<div class="wrap"><div class="grid4">
+  <div class="card stat"><b>{{ totals.hotkeys }}</b><span class="muted">{{ 'hotkey'|plural(totals.hotkeys) }} checked on {{ subnets|length }} {{ 'subnet'|plural(subnets|length) }}</span></div>
+  <div class="card stat"><b>{{ totals.matching }}</b><span class="muted">match their commitment</span></div>
+  <div class="card stat"><b>{{ totals.missing }}</b><span class="muted">point at a missing artifact</span></div>
+  <div class="card stat"><b>{{ totals.no_hash }}</b><span class="muted">commit no hash to check</span></div>
+</div></div>
+{% endif %}
+
+<section id="subnets"><div class="wrap">
+  <h2 class="h2">Subnets</h2>
+  <p class="lead">Each hotkey's latest verification, read from mainnet.</p>
+  <div class="stack">
+  {% if not subnets %}<div class="card muted">No verifications yet. Run <span class="mono">bittefy scan --netuid 65 --db bittefy.db</span>.</div>{% endif %}
+  {% for s in subnets %}{% set sm = summaries[s.netuid] %}
+  <div class="card">
+    <div class="subnet-head">
+      <h3><a href="/subnets/{{ s.netuid }}">SN{{ s.netuid }}</a></h3>
+      <span class="muted small">{{ s.hotkeys }} {{ 'hotkey'|plural(s.hotkeys) }}, last checked {{ s.last_verified_at|when }}</span>
+      {% if sm.flagged_and_matching %}<span class="badge bad">{{ sm.flagged_and_matching }} match the chain and are flagged</span>{% endif %}
+      <a class="go" href="/subnets/{{ s.netuid }}">All hotkeys →</a>
+    </div>
+    <div class="cols">
+      <div><div class="axis">Axis 1 · Provenance</div>{{ bars(sm.provenance, sm.hotkeys) }}</div>
+      <div class="axis2"><div class="axis">Axis 2 · Behaviour</div>{{ bars(sm.behaviour, sm.hotkeys) }}</div>
+    </div>
   </div>
-</div>
-{% endfor %}
+  {% endfor %}
+  </div>
+</div></section>
+
 {% if demos %}
-<h2 style="margin-top:32px">Demo cases</h2>
-<p class="sub">Fixture-based cases (swap attack, rebuild, SN44 pattern). Kept apart from subnet statistics.</p>
-<div class="panel"><table>
-<tr><th>Case</th><th>Provenance</th><th>Behaviour</th><th>Rebuild</th><th></th></tr>
-{% for r in demos %}
-<tr><td>{{ r.hotkey }} <span class="muted mono">{{ r.repo or "" }}</span></td>
-<td><span class="badge {{ r.provenance|tone }}">{{ r.provenance }}</span></td>
-<td class="axis2"><span class="badge {{ r.behaviour|tone }}">{{ r.behaviour or '–' }}</span></td>
-<td class="muted">{{ r.rebuild or '–' }}</td><td><a href="/v/{{ r.id }}">details →</a></td></tr>
-{% endfor %}
-</table></div>
+<div id="demo">
+  <div class="center"><div class="wrap">
+    <h2 class="h2">Demo cases</h2>
+    <p class="lead">Built from fixtures to show each verdict. They are not mainnet miners and are not counted above.</p>
+  </div></div>
+  <div class="wrap"><div class="demos">
+  {% for r in demos %}
+    <a class="card demo" href="/v/{{ r.id }}">
+      <h3>{{ r.hotkey|case_name }}</h3>
+      <p class="muted small">{{ provenance_help.get(r.provenance, '')|sentence }}{% if r.behaviour|tone == 'bad' %} But static analysis flags its code.{% endif %}</p>
+      <div class="pair"><span class="badge {{ r.provenance|tone }}">{{ r.provenance }}</span><span class="badge axis2 {{ r.behaviour|tone }}">{{ r.behaviour or 'NOT_ANALYSED' }}</span></div>
+    </a>
+  {% endfor %}
+  </div></div>
+</div>
 {% endif %}
 {% endblock %}

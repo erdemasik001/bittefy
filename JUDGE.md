@@ -16,7 +16,7 @@ curl -s localhost:8000/health
 
 Expected: `{"status":"ok","version":"0.1.0","verify_enabled":false}`.
 
-Open <http://localhost:8000>: the **Demo cases** table shows three fixture cases: `MISMATCH` (swap attack), `ARTIFACT_MATCHES_COMMITMENT` + `FLAGGED(17)` (SN44 pattern), and `ARTIFACT_MATCHES_COMMITMENT` + `CLEAN` (clean miner).
+Open <http://localhost:8000>: the **Demo cases** section shows three fixture cases: `MISMATCH` (swap attack), `ARTIFACT_MATCHES_COMMITMENT` + `FLAGGED(17)` (SN44 pattern), and `ARTIFACT_MATCHES_COMMITMENT` + `CLEAN` (clean miner).
 
 ## 2. Verify a live miner
 
@@ -121,7 +121,7 @@ Run the test suite:
 uv run pytest
 ```
 
-Expected: `271 passed`. The suite is offline and mock-first; the real-docker rebuild tests run when the pinned image is present.
+Expected: `273 passed`. The suite is offline and mock-first; the real-docker rebuild tests run when the pinned image is present.
 
 Pull the pinned build image:
 

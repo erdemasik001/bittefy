@@ -2,38 +2,42 @@
 {% block title %}Verification {{ d.id[:8] }}{% endblock %}
 {% block content %}
 {% set c = d.commitment %}{% set a = d.artifact %}{% set r = d.rebuild %}{% set an = d.analysis %}{% set v = d.verdict %}
-<p class="muted"><a href="/">Subnets</a> / <a href="/subnets/{{ d.netuid }}">SN{{ d.netuid }}</a> / {{ d.id[:8] }}{% if d.origin == 'demo' %} · <span class="badge muted">demo fixture</span>{% endif %}</p>
-<h1 class="mono" style="font-size:18px">{{ d.hotkey }}</h1>
-<p class="sub">uid {{ c.uid if c and c.uid is not none else '–' }} · verified {{ d.verified_at[:19] }} UTC · Bittefy {{ d.bittefy_version }}</p>
-
+{% macro cmp(x, y) %}{% if x and y %}{{ 'eq' if x|lower == y|lower else 'ne' }}{% endif %}{% endmacro %}
+{% macro says(x, y) %}{% if x and y %}<span class="r">{{ '= equals the chain' if x|lower == y|lower else '≠ differs from the chain' }}</span>{% endif %}{% endmacro %}
+<div class="pagehead is-detail"><div class="wrap">
+  <p class="crumbs">{% if d.origin == 'demo' %}<a href="/#demo">Demo cases</a>{% else %}<a href="/#subnets">Subnets</a> / <a href="/subnets/{{ d.netuid }}">SN{{ d.netuid }}</a>{% endif %} / {{ d.id[:8] }}</p>
+  <h1 class="key{% if d.origin != 'demo' %} hotkey{% endif %}">{{ d.hotkey|case_name }}</h1>
+  <p class="lead">{% if d.origin == 'demo' %}Demo fixture, not a mainnet miner. {% elif c and c.uid is not none %}UID {{ c.uid }}. {% endif %}Verified {{ d.verified_at|when }}.</p>
+</div></div>
+<div class="wrap body stack">
 <div class="grid2">
-  <div class="panel">
-    <div class="axis-label">Axis 1 · Provenance</div>
+  <div class="card verdict">
+    <div class="axis">Axis 1 · Provenance</div>
     <span class="badge big {{ v.provenance|tone }}">{{ v.provenance }}</span>
-    <p class="muted" style="margin:10px 0 0">{{ provenance_help.get(v.provenance, '') }}</p>
-    <p style="margin:8px 0 0;font-size:14px">{{ v.reason }}</p>
+    <p>{{ provenance_help.get(v.provenance, '')|sentence }}</p>
+    <p class="muted small">{{ v.reason }}</p>
   </div>
-  <div class="panel axis2">
-    <div class="axis-label">Axis 2 · Behaviour (static analysis)</div>
-    <span class="badge big {{ d.behaviour|tone }}">{{ d.behaviour or 'NOT ANALYSED' }}</span>
-    {% if an %}<p class="muted" style="margin:10px 0 0">{{ an.files_scanned }} Python files parsed with <span class="mono">ast</span>, never executed.</p>{% endif %}
+  <div class="card verdict axis2">
+    <div class="axis">Axis 2 · Behaviour</div>
+    <span class="badge big {{ d.behaviour|tone }}">{{ d.behaviour or 'NOT_ANALYSED' }}</span>
     {% if an and an.findings and v.provenance in ('VERIFIED', 'ARTIFACT_MATCHES_COMMITMENT') %}
-    <p style="margin:8px 0 0;font-size:14px;color:var(--bad)">This artifact is exactly what the chain commits to, and its code is flagged. Provenance and behaviour are separate questions.</p>{% endif %}
+    <p>This artifact is exactly what the chain commits to, and its code is flagged. Provenance and behaviour are separate questions.</p>{% endif %}
+    {% if an %}<p class="muted small">{{ an.files_scanned }} Python {{ 'file'|plural(an.files_scanned) }} parsed, never executed.</p>{% endif %}
   </div>
 </div>
 
-<div class="panel">
-  <h2>Hashes</h2>
+<div class="card">
+  <h3>Hashes</h3>
   {% set dec = v.declared %}{% set comp = v.computed %}{% set reb = r.output_hash if r else none %}
   <div class="grid3">
-    <div class="hashcard"><div class="k">Declared · read from chain{% if c and c.declared_hash %} · {{ c.declared_hash.scheme }}{% endif %}</div><div class="hash">{{ dec or '–' }}</div></div>
-    <div class="hashcard {% if dec and comp %}{{ 'eq' if dec|lower == comp|lower else 'ne' }}{% endif %}"><div class="k">Artifact · computed from {{ a.mode if a else '–' }}</div><div class="hash">{{ comp or '–' }}</div></div>
-    <div class="hashcard {% if dec and reb %}{{ 'eq' if dec|lower == reb|lower else 'ne' }}{% endif %}"><div class="k">Rebuild · from declared source</div><div class="hash">{{ reb or (r.status if r else 'not run') }}</div></div>
+    <div class="hashcard"><div class="k">Declared · read from chain</div><div class="hash">{{ dec or 'none' }}</div>{% if c and c.declared_hash %}<span class="r muted">{{ c.declared_hash.scheme }}</span>{% endif %}</div>
+    <div class="hashcard {{ cmp(dec, comp) }}"><div class="k">Artifact · computed{% if a %} from {{ a.mode }}{% endif %}</div><div class="hash">{{ comp or 'none' }}</div>{{ says(dec, comp) }}</div>
+    <div class="hashcard {{ cmp(dec, reb) }}"><div class="k">Rebuild · from declared source</div><div class="hash">{{ reb or (r.status if r else 'not run') }}</div>{{ says(dec, reb) }}</div>
   </div>
 </div>
 
 {% if c %}
-<div class="panel"><h2>Commitment</h2><dl>
+<div class="card"><h3>Commitment</h3><dl>
   <dt>block</dt><dd>{{ c.block }} ({{ c.status }})</dd>
   <dt>parser</dt><dd>{{ c.parser }}</dd>
   {% if c.competition %}<dt>competition</dt><dd>{{ c.competition }}</dd>{% endif %}
@@ -43,27 +47,28 @@
 {% endif %}
 
 {% if a %}
-<div class="panel"><h2>Artifact manifest <span class="muted" style="font-weight:400">· {{ a.file_count }} files, {{ '{:,}'.format(a.total_bytes) }} bytes, file set {{ a.file_set }}</span></h2>
-<table><tr><th>Path</th><th>sha256</th></tr>
+<div class="card"><h3>Artifact manifest <span class="muted">· {{ a.file_count }} {{ 'file'|plural(a.file_count) }}, {{ '{:,}'.format(a.total_bytes) }} bytes, file set {{ a.file_set }}</span></h3>
+<div class="scroll"><table><tr><th>Path</th><th>sha256</th></tr>
 {% for f in a.manifest[:200] %}<tr><td class="mono">{{ f.path }}</td><td class="hash">{{ f.sha256 }}</td></tr>{% endfor %}
-</table>{% if a.manifest|length > 200 %}<p class="muted">… {{ a.manifest|length - 200 }} more</p>{% endif %}</div>
+</table></div>{% if a.manifest|length > 200 %}<p class="muted">… {{ a.manifest|length - 200 }} more</p>{% endif %}</div>
 {% endif %}
 
 {% if an and (an.findings or an.parse_errors) %}
-<div class="panel axis2"><h2>Findings</h2>
-<table><tr><th>Severity</th><th>Rule</th><th>Location</th><th>Evidence</th></tr>
-{% for f in an.findings %}<tr><td><span class="badge {{ 'bad' if f.severity == 'high' else 'warn' }}">{{ f.severity }}</span></td><td class="mono">{{ f.rule_id }}</td><td class="mono">{{ f.file }}{% if f.line %}:{{ f.line }}{% endif %}</td><td class="mono" style="font-size:12px">{{ f.evidence }}</td></tr>{% endfor %}
-</table>
+<div class="card axis2"><h3>Findings</h3>
+<div class="scroll"><table><tr><th>Severity</th><th>Rule</th><th>Location</th><th>Evidence</th></tr>
+{% for f in an.findings %}<tr><td><span class="badge {{ 'bad' if f.severity == 'high' else 'warn' }}">{{ f.severity }}</span></td><td class="mono">{{ f.rule_id }}</td><td class="mono">{{ f.file }}{% if f.line %}:{{ f.line }}{% endif %}</td><td class="mono">{{ f.evidence }}</td></tr>{% endfor %}
+</table></div>
 {% for e in an.parse_errors %}<p class="muted mono">parse error: {{ e }}</p>{% endfor %}
 </div>
 {% endif %}
 
 {% if r %}
-<div class="panel"><h2>Rebuild <span class="badge {{ 'good' if r.status == 'built' and v.provenance == 'VERIFIED' else 'bad' if r.status in ('failed', 'invalid') or v.provenance == 'REBUILD_MISMATCH' else 'muted' }}">{{ r.status }}</span></h2>
-<p style="font-size:14px">{{ r.reason }}</p>
+<div class="card"><h3>Rebuild <span class="badge {{ 'good' if r.status == 'built' and v.provenance == 'VERIFIED' else 'bad' if r.status in ('failed', 'invalid') or v.provenance == 'REBUILD_MISMATCH' else 'muted' }}">{{ r.status }}</span></h3>
+<p class="small">{{ r.reason }}</p>
 {% if r.recipe %}<dl><dt>recipe</dt><dd>{{ r.recipe }}</dd><dt>image</dt><dd class="mono">{{ r.image_digest }}</dd><dt>source</dt><dd class="mono">{{ r.source }}</dd><dt>duration</dt><dd>{{ r.duration_s }} s · exit {{ r.exit_code }}</dd></dl>{% endif %}
-{% if r.log_excerpt %}<div class="axis-label" style="margin-top:14px">Build log (tail)</div><pre>{{ r.log_excerpt }}</pre>{% endif %}
+{% if r.log_excerpt %}<div class="axis" style="margin-top:14px">Build log (tail)</div><pre>{{ r.log_excerpt }}</pre>{% endif %}
 </div>
 {% endif %}
 <p class="muted">JSON: <a href="/verify/{{ d.id }}" class="mono">/verify/{{ d.id }}</a></p>
+</div>
 {% endblock %}
