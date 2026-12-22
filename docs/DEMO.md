@@ -1,5 +1,7 @@
 # Demo video script (2–3 minutes, recorded)
 
+The recorded video is 2:13 long, with English captions and no voice-over (HackQuest asks for a "demo video or live product walkthrough" and states no voice, length or language rule). Its terminal scenes replay the real output of the commands, with waiting time cut. The table below is the longer plan it is based on; it also works for a live walkthrough.
+
 Setup before recording:
 
 * `docker compose up -d --build`

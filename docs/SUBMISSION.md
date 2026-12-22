@@ -37,7 +37,7 @@ The limits are documented: weights cannot be rebuilt, so `VERIFIED` requires a d
 | CI | https://github.com/erdemasik001/bittefy/actions/workflows/ci.yml: tests including real rebuilds, determinism, image build |
 | Working prototype | `docker compose up -d --build` → http://localhost:8000 |
 | Step-by-step judge walkthrough | `JUDGE.md` |
-| Demo video | *(link after recording; script: `docs/DEMO.md`)* |
+| Demo video | *(link after upload; captioned, 2:13; script: `docs/DEMO.md`)* |
 | Go-to-market summary | `docs/GO_TO_MARKET.md` |
 | Pre-existing work disclosure | `docs/DISCLOSURE.md` |
 | Judging criteria map | `docs/JUDGING.md` |
@@ -47,7 +47,7 @@ The limits are documented: weights cannot be rebuilt, so `VERIFIED` requires a d
 - [x] Project overview: name, description, Track 2 (above)
 - [x] Open-source GitHub repo with setup instructions and technical docs: https://github.com/erdemasik001/bittefy (MIT; CI green)
 - [x] Working prototype (CLI, API, explorer, watch; `docker compose up`)
-- [ ] Demo video. *Script ready in `docs/DEMO.md`; recording is up to the author.*
+- [ ] Demo video. *Recorded, with captions; needs uploading and a link.*
 - [x] Written go-to-market summary (`docs/GO_TO_MARKET.md`)
 - [x] `docs/DISCLOSURE.md`
 - [x] `docs/JUDGING.md`
