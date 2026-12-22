@@ -15,7 +15,7 @@
   <div class="card"><div class="axis">Axis 1 · Provenance</div>{{ bars(s.provenance, s.hotkeys, "?verdict=") }}</div>
   <div class="card axis2"><div class="axis">Axis 2 · Behaviour</div>{{ bars(s.behaviour, s.hotkeys, "?behaviour=") }}
   {% if s.findings_by_rule %}<div class="axis" style="margin:24px 0 4px">Findings by rule</div>
-  <table>{% for rule, n in s.findings_by_rule.items() %}<tr><td class="mono">{{ rule }}</td><td class="num">{{ n }}</td></tr>{% endfor %}</table>{% endif %}
+  <table>{% for rule, n in s.findings_by_rule.items() %}<tr><td class="rule">{{ rule }}</td><td class="num">{{ n }}</td></tr>{% endfor %}</table>{% endif %}
   </div>
 </div>
 <div class="card">
