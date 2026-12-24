@@ -1,5 +1,7 @@
 # Checking Bittefy yourself
 
+Prefer to watch first? [Demo video](https://youtu.be/6wWBC_thWEA), 2:13, captioned, no sound.
+
 You need Docker with Compose v2. Steps 1–7 take about 5 minutes. They read the Bittensor chain (finney, read-only) and the Hugging Face Hub; nothing is written to the chain and no wallet exists. Every command is run from the repository root.
 
 ## 1. Start it
