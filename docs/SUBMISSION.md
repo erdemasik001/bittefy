@@ -35,7 +35,8 @@ The limits are documented: weights cannot be rebuilt, so `VERIFIED` requires a d
 | Repository | https://github.com/erdemasik001/bittefy (MIT) |
 | Setup + technical docs | `README.md`, `docs/phase*/` |
 | CI | https://github.com/erdemasik001/bittefy/actions/workflows/ci.yml: tests including real rebuilds, determinism, image build |
-| Working prototype | `docker compose up -d --build` → http://localhost:8000 |
+| Live explorer | https://bittefy.vercel.app (read-only snapshot of the 2026-12-21 scan; built with `deploy/vercel/build.sh`) |
+| Working prototype | `docker compose up -d --build`, then http://localhost:8000 on the same machine |
 | Step-by-step judge walkthrough | `JUDGE.md` |
 | Demo video | https://youtu.be/6wWBC_thWEA (captioned, 2:13; script: `docs/DEMO.md`) |
 | Go-to-market summary | `docs/GO_TO_MARKET.md` |

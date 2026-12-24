@@ -1,5 +1,7 @@
 # Checking Bittefy yourself
 
+No Docker? Browse the [live explorer](https://bittefy.vercel.app), a read-only snapshot of the 2026-12-21 mainnet scan plus the demo cases. The steps below run live checks on your own machine.
+
 Prefer to watch first? [Demo video](https://youtu.be/6wWBC_thWEA), 2:13, captioned, no sound.
 
 You need Docker with Compose v2. Steps 1–7 take about 5 minutes. They read the Bittensor chain (finney, read-only) and the Hugging Face Hub; nothing is written to the chain and no wallet exists. Every command is run from the repository root.
